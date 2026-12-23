@@ -107,6 +107,10 @@ To ship a change:
 
 ## Changelog
 
+### 3.4.0
+- **Encrypted backups** (AES-256-GCM, PBKDF2-SHA256, 600,000 iterations) that open with a passphrase or a recovery code. Each file is opened and compared before it is saved. Unencrypted export is still available.
+- **Backup reminder** on the vault screen when your records have never been backed up, or have changed and the last backup is over a week old.
+
 ### 3.3.3
 - AI no longer fills in value or year: MSRP and model introduction year are not your gun's value or build year. Values filled by earlier versions are unchanged; check them.
 - Camera scan saves the photo and lets you correct make, model, serial and caliber before adding. The spec lookup no longer overrides what you confirmed.

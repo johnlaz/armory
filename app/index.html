@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ARMORY v3.3.3 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.4.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -23,7 +23,7 @@
 
 <style>
 /* ═══════════════════════════════════════════════════════════
-   ARMORY v3.3.3 — iOS Dark Mode Design System
+   ARMORY v3.4.0 — iOS Dark Mode Design System
    Lazzaro Standard · Premium Firearms Vault
    ═══════════════════════════════════════════════════════════ */
 
@@ -1814,6 +1814,11 @@ select.filter-select:focus { border-color: var(--accent); }
   text-transform: uppercase;
 }
 .settings-hint { font-size: 12px; color: var(--text-quaternary); line-height: 1.65; }
+#backupNudge { align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 8px; padding:10px 12px; border:1px solid rgba(200,168,75,0.45); border-radius:12px; font-size:13px; }
+#backupNudge span { flex:1 0 100%; }
+#backupNudge .btn { flex:1; }
+#enc-code-go:disabled { opacity:0.4; cursor:default; }
+.enc-link { background:none; border:0; padding:8px 0; color:var(--accent-fg); text-decoration:underline; cursor:pointer; font:inherit; }
 
 .settings-link-btn {
   display: inline-flex;
@@ -2218,7 +2223,7 @@ select.filter-select:focus { border-color: var(--accent); }
   <div class="as-logo" style="font-size:72px;color:var(--accent-fg);">⬡</div>
   <div class="as-name">ARMORY</div>
   <div class="as-tag">FIREARMS INVENTORY SYSTEM</div>
-  <div class="as-ver" data-app-version>v3.3.3</div>
+  <div class="as-ver" data-app-version>v3.4.0</div>
   <button class="as-enter" onclick="splashEnter()">Enter →</button>
 </div>
 
@@ -2331,6 +2336,11 @@ select.filter-select:focus { border-color: var(--accent); }
         <button class="clear-filters-btn" id="clearFiltersBtn" onclick="clearAllFilters()" style="display:none" title="Clear all filters">✕ CLEAR</button>
       </div>
     </div>
+    <div id="backupNudge" style="display:none">
+      <span id="backupNudgeText"></span>
+      <button type="button" class="btn btn-sm btn-primary" onclick="startEncryptedBackup()">BACK UP</button>
+      <button type="button" class="btn btn-sm" onclick="snoozeBackupNudge()">LATER</button>
+    </div>
     <div class="inventory-grid" id="inventoryGrid"></div>
   </div>
 
@@ -2435,6 +2445,38 @@ select.filter-select:focus { border-color: var(--accent); }
   </div>
 
 <!-- SELL MODAL -->
+<div class="modal-overlay" id="encModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <span class="modal-title" id="encTitle">Encrypted backup</span>
+      <button class="modal-close" onclick="closeEncModal()" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="enc-set" onsubmit="event.preventDefault();saveEncryptedBackup()">
+        <label class="form-label" for="enc-pass">Passphrase (8 characters or more)</label>
+        <input class="form-input" id="enc-pass" type="password" autocomplete="new-password">
+        <label class="form-label" for="enc-pass2" style="display:block;margin-top:10px">Type it again</label>
+        <input class="form-input" id="enc-pass2" type="password" autocomplete="new-password">
+        <p class="settings-hint" style="margin:10px 0">If you lose both the passphrase and the recovery code, this file cannot be opened. Nobody can reset them.</p>
+        <p class="settings-hint" id="enc-code-note" style="margin-bottom:12px"></p>
+        <button class="btn btn-primary" style="width:100%" type="submit">CONTINUE</button>
+      </form>
+      <div id="enc-code" style="display:none">
+        <div id="enc-code-value" style="font:700 18px ui-monospace,monospace;text-align:center;padding:14px 6px;user-select:all;word-break:break-all"></div>
+        <p class="settings-hint" style="margin-bottom:12px">Write it down and keep it away from your phone. It is shown only now, and it opens backups made on this device from today.</p>
+        <label class="settings-hint" style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="enc-code-ok" style="width:22px;height:22px" onchange="document.getElementById('enc-code-go').disabled=!this.checked"> I have saved this code</label>
+        <button class="btn btn-primary" id="enc-code-go" style="width:100%" disabled onclick="this.disabled=true;confirmRecoveryCode()">SAVE BACKUP</button>
+      </div>
+      <form id="enc-open" style="display:none" onsubmit="event.preventDefault();unlockBackup()">
+        <label class="form-label" for="enc-secret">Passphrase or recovery code</label>
+        <input class="form-input" id="enc-secret" type="password" autocomplete="current-password">
+        <button class="btn btn-primary" style="width:100%;margin-top:12px" type="submit">OPEN</button>
+      </form>
+      <p class="settings-hint" id="encError" role="alert" style="min-height:18px;margin-top:10px;text-align:center"></p>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="sellModal" onclick="if(event.target===this)closeModal('sellModal')">
   <div class="modal" style="max-width:520px">
     <div class="modal-header">
@@ -2688,7 +2730,7 @@ select.filter-select:focus { border-color: var(--accent); }
           </button>
           <button class="sm-row" onclick="settingsGo('about')">
             <span class="sm-ico">ℹ️</span>
-            <span class="sm-txt"><strong>About &amp; help</strong><small><span data-app-version>v3.3.3</span> · guide, notes, our story</small></span>
+            <span class="sm-txt"><strong>About &amp; help</strong><small><span data-app-version>v3.4.0</span> · guide, notes, our story</small></span>
             <span class="sm-chev">›</span>
           </button>
         </div>
@@ -2739,8 +2781,10 @@ select.filter-select:focus { border-color: var(--accent); }
 
         <div class="sm-card">
           <div class="sm-card-title">🗄 Backup file</div>
-          <p class="settings-hint" style="margin-bottom:12px">A .json with everything, for moving to a new device or restoring later. Your API key is never included.</p>
-          <button class="btn" style="width:100%" onclick="exportJSON()">EXPORT BACKUP (.json)</button>
+          <p class="settings-hint" style="margin-bottom:12px">Everything in one file, locked with a passphrase, for moving to a new device or restoring later. Your API key is never included.</p>
+          <button class="btn btn-primary" style="width:100%" onclick="startEncryptedBackup()">🔒 SAVE ENCRYPTED BACKUP</button>
+          <button class="btn" style="width:100%;margin-top:8px" onclick="exportJSON()">SAVE UNENCRYPTED COPY</button>
+          <p class="settings-hint" style="margin-top:6px">Anyone who gets an unencrypted copy (or an offline copy) can read every serial number.</p>
           <div class="settings-hint" id="jsonExportInfo" style="text-align:center;min-height:16px;margin-top:6px"></div>
         </div>
 
@@ -2812,7 +2856,7 @@ select.filter-select:focus { border-color: var(--accent); }
 
         <div style="text-align:center;padding:4px 0 18px">
           <div style="font-family:var(--heading);font-size:38px;letter-spacing:6px;color:var(--accent-fg);text-shadow:0 0 24px rgba(200,168,75,0.35)">⬡ ARMORY</div>
-          <div style="font-family:var(--font);font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-top:4px">FIREARMS INVENTORY SYSTEM · <span data-app-version>v3.3.3</span></div>
+          <div style="font-family:var(--font);font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-top:4px">FIREARMS INVENTORY SYSTEM · <span data-app-version>v3.4.0</span></div>
         </div>
 
         <div class="sm-group">
@@ -2843,7 +2887,7 @@ select.filter-select:focus { border-color: var(--accent); }
         </div>
 
         <div style="font-family:var(--font);font-size:10px;color:var(--text-dim);text-align:center;padding:8px 0;line-height:1.7">
-          <span data-app-version>v3.3.3</span> · © 2026 LAZLAB Creations. All Rights Reserved.<br>
+          <span data-app-version>v3.4.0</span> · © 2026 LAZLAB Creations. All Rights Reserved.<br>
           <a href="mailto:lazlab.io@gmail.com" style="color:inherit">lazlab.io@gmail.com</a> · All data stays on your device
         </div>
       </div>
@@ -2903,7 +2947,7 @@ select.filter-select:focus { border-color: var(--accent); }
 // ══════════════════════════════════════════
 //  APP VERSION — single source of truth (also drives the service-worker cache name)
 // ══════════════════════════════════════════
-const APP_VERSION = '3.3.3';
+const APP_VERSION = '3.4.0';
 // ══════════════════════════════════════════
 //  OUTPUT SAFETY — records can come from imported files and AI replies, so nothing in them is trusted as HTML.
 //  Any function that builds HTML from a record works on safeView(record); saving always uses the original.
@@ -3699,6 +3743,7 @@ function renderInventory() {
       </div>`).join('');
   }
   updateStats();
+  updateBackupNudge();
 }
 
 function updateStats() {
@@ -4930,6 +4975,213 @@ function buildVaultSnapshot() {
   };
 }
 
+// ══════════════════════════════════════════
+//  ENCRYPTED BACKUP
+//  A random key encrypts the vault. That key is stored in the file twice: locked with the passphrase,
+//  and locked with a recovery code. Either one opens the file. Nothing here can reset them.
+// ══════════════════════════════════════════
+const ENC_ITER = 600000;
+const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+let _encPendingFile = null;   // encrypted backup waiting for its passphrase
+let _encNewCode = null;       // recovery code being shown, not yet confirmed
+
+const _rand = n => crypto.getRandomValues(new Uint8Array(n));
+const _b64 = bytes => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result.slice(r.result.indexOf(',') + 1));
+  r.onerror = () => rej(r.error);
+  r.readAsDataURL(new Blob([bytes]));
+});
+const _unb64 = async t => new Uint8Array(await (await fetch('data:application/octet-stream;base64,' + t)).arrayBuffer());
+
+async function _kek(secret, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base,
+    { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function _seal(key, bytes) {
+  const iv = _rand(12);
+  return { iv: await _b64(iv), data: await _b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes)) };
+}
+async function _unseal(key, box) {
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: await _unb64(box.iv) }, key, await _unb64(box.data)));
+}
+// Codes are forgiving to type: case, spaces and dashes don't matter, and O/I/L read as 0/1/1.
+const _normCode = c => String(c).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+const _newCode = () => Array.from(_rand(20), b => CODE_ALPHABET[b & 31]).join('').match(/.{4}/g).join('-');
+
+// The device keeps the recovery *key* (which cannot be read back out), never the code itself.
+function _keyStore(mode, fn) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('armory-keys', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('keys');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result, tx = db.transaction('keys', mode), req = fn(tx.objectStore('keys'));
+      tx.oncomplete = () => { db.close(); resolve(req.result); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+const _getRecovery = () => _keyStore('readonly', s => s.get('recovery'));
+const _putRecovery = v => _keyStore('readwrite', s => s.put(v, 'recovery'));
+
+const _countPhotos = text => (text.match(/"data:image\//g) || []).length;
+
+async function buildEncryptedBackup(passphrase, recovery) {
+  const snap = buildVaultSnapshot();
+  const text = JSON.stringify(snap);
+  const dataKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+  const raw = new Uint8Array(await crypto.subtle.exportKey('raw', dataKey));
+  const passSalt = _rand(16);
+  const file = {
+    app: 'armory', encrypted: 1, version: APP_VERSION, exported: snap.exported, iterations: ENC_ITER,
+    passphrase: { salt: await _b64(passSalt), ...(await _seal(await _kek(passphrase, passSalt, ENC_ITER), raw)) },
+    recovery: { salt: await _b64(recovery.salt), ...(await _seal(recovery.key, raw)) },
+    vault: await _seal(dataKey, new TextEncoder().encode(text))
+  };
+  const out = JSON.stringify(file);
+
+  // Restore check: open the finished file both ways and compare before it is handed over.
+  const back = JSON.parse(out);
+  const viaPass = await openEncryptedBackup(back, passphrase);
+  const viaCode = await _unseal(recovery.key, back.recovery);
+  const got = JSON.parse(viaPass);
+  if (viaPass !== text || viaCode.join() !== raw.join() ||
+      got.inventory.length !== inventory.length || got.sold.length !== soldInventory.length) {
+    throw new Error('The backup did not pass its restore check, so it was not saved');
+  }
+  return { out, firearms: got.inventory.length, sold: got.sold.length, photos: _countPhotos(viaPass),
+           missing: (viaPass.match(/"idb:/g) || []).length };
+}
+
+// Returns the vault as JSON text. Accepts the passphrase or the recovery code.
+async function openEncryptedBackup(file, secret) {
+  const iter = Math.min(Math.max(Number(file.iterations) || ENC_ITER, 1), 5e6);
+  const asCode = _normCode(secret);
+  const tries = [['passphrase', secret]];
+  if (asCode.length === 20) tries.push(['recovery', asCode]);
+  for (const [slot, value] of tries) {
+    try {
+      const box = file[slot];
+      const raw = await _unseal(await _kek(value, await _unb64(box.salt), iter), box);
+      const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      return new TextDecoder().decode(await _unseal(key, file.vault));
+    } catch (e) { /* wrong secret for this slot */ }
+  }
+  throw new Error('wrong');
+}
+
+// ── screens ──
+const $enc = id => document.getElementById(id);
+function _encStep(step) {
+  ['set', 'code', 'open'].forEach(s => { $enc('enc-' + s).style.display = s === step ? '' : 'none'; });
+  $enc('encTitle').textContent = { set: 'Encrypted backup', code: 'Your recovery code', open: 'Open encrypted backup' }[step];
+  $enc('encError').textContent = '';
+  openModal('encModal');
+}
+function closeEncModal() {
+  ['enc-pass', 'enc-pass2', 'enc-secret'].forEach(id => { $enc(id).value = ''; });
+  $enc('enc-code-value').textContent = '';
+  _encNewCode = null; _encPendingFile = null;
+  closeModal('encModal');
+}
+
+async function startEncryptedBackup() {
+  if (!inventory.length && !soldInventory.length) { showToast('Nothing to back up yet', 'error'); return; }
+  if (!window.crypto || !crypto.subtle) { showToast('This browser cannot encrypt. Open ARMORY over https.', 'error'); return; }
+  let rec = null;
+  try { rec = await _getRecovery(); } catch (e) { console.warn(e); }
+  _encStep('set');
+  $enc('enc-code-note').innerHTML = rec
+    ? `Your recovery code from ${esc(_fmtDay(rec.created))} also opens this file. <button type="button" class="enc-link" onclick="saveEncryptedBackup(true)">Lost it? Make a new one</button>`
+    : 'Next you will get a recovery code, in case you forget the passphrase.';
+}
+
+async function saveEncryptedBackup(newCode) {
+  const pass = $enc('enc-pass').value, err = $enc('encError');
+  if (pass.length < 8) { err.textContent = 'Use at least 8 characters.'; return; }
+  if (pass !== $enc('enc-pass2').value) { err.textContent = 'The two passphrases do not match.'; return; }
+  try {
+    let rec = newCode ? null : await _getRecovery();
+    if (!rec) {
+      err.textContent = 'Working…';
+      const code = _newCode(), salt = _rand(16);
+      _encNewCode = { code, rec: { salt, key: await _kek(_normCode(code), salt, ENC_ITER), created: new Date().toISOString() } };
+      _encStep('code');
+      $enc('enc-code-value').textContent = code;
+      $enc('enc-code-ok').checked = false; $enc('enc-code-go').disabled = true;
+      return;
+    }
+    await _writeEncryptedBackup(pass, rec);
+  } catch (e) { console.error(e); err.textContent = e.message; }
+}
+
+async function confirmRecoveryCode() {
+  if (!_encNewCode) return;
+  const { rec } = _encNewCode;
+  try {
+    $enc('encError').textContent = 'Working…';
+    await _putRecovery(rec);
+    await _writeEncryptedBackup($enc('enc-pass').value, rec);
+  } catch (e) { console.error(e); $enc('encError').textContent = e.message; }
+}
+
+async function _writeEncryptedBackup(pass, rec) {
+  $enc('encError').textContent = 'Encrypting and checking…';
+  const r = await buildEncryptedBackup(pass, rec);
+  _downloadBlob(new Blob([r.out], { type: 'application/json' }), `armory-backup-${localDate()}.encrypted.json`);
+  closeEncModal();
+  const summary = `${r.firearms} firearms${r.sold ? ` + ${r.sold} sold` : ''}, ${r.photos} photos`;
+  const info = document.getElementById('jsonExportInfo');
+  if (info) info.textContent = `✓ Restore check passed: ${summary}. Make sure the file is in your downloads.`;
+  _markBackedUp();
+  showToast(r.missing ? `Backup saved, but ${r.missing} photos could not be read` : `✓ Encrypted backup saved — ${summary}`,
+    r.missing ? 'error' : 'success', 6000);
+}
+
+function askBackupSecret(file) {
+  _encPendingFile = file;
+  _encStep('open');
+}
+async function unlockBackup() {
+  const file = _encPendingFile, err = $enc('encError');
+  if (!file) return;
+  err.textContent = 'Opening…';
+  try {
+    const text = await openEncryptedBackup(file, $enc('enc-secret').value);
+    closeEncModal();
+    loadBackupText(text);
+  } catch (e) {
+    err.textContent = 'That passphrase or recovery code does not open this file.';
+  }
+}
+
+// ── reminder ──
+function _vaultMark() {
+  const s = JSON.stringify([inventory, soldInventory], (k, v) => typeof v === 'string' && v.length > 200 ? v.length + v.slice(-40) : v);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return String(h >>> 0);
+}
+function updateBackupNudge() {
+  const el = document.getElementById('backupNudge');
+  if (!el) return;
+  const last = localStorage.getItem('armory_last_backup');
+  const own = soldInventory.length || inventory.some(g => !_PRELOAD_BY_ID[g.id]);   // never nag about the demo vault
+  const snoozed = Date.now() < Number(localStorage.getItem('armory_nudge_snooze') || 0);
+  const due = !window.ARMORY_BAKE && own && !snoozed &&
+    (!last || (Date.now() - new Date(last).getTime() > 7 * 864e5 && localStorage.getItem('armory_backup_mark') !== _vaultMark()));
+  el.style.display = due ? 'flex' : 'none';
+  if (due) document.getElementById('backupNudgeText').textContent = last
+    ? `Changed since your last backup on ${_fmtDay(last)}.`
+    : 'Your vault has never been backed up.';
+}
+function snoozeBackupNudge() {
+  localStorage.setItem('armory_nudge_snooze', String(Date.now() + 7 * 864e5));
+  updateBackupNudge();
+}
+
 function _downloadBlob(blob, name) {
   const url = URL.createObjectURL(blob);
   const a   = document.createElement('a');
@@ -4937,7 +5189,11 @@ function _downloadBlob(blob, name) {
   document.body.appendChild(a); a.click();
   setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
 }
-function _markBackedUp() { localStorage.setItem('armory_last_backup', new Date().toISOString()); refreshSettingsHome(); }
+function _markBackedUp() {
+  localStorage.setItem('armory_last_backup', new Date().toISOString());
+  localStorage.setItem('armory_backup_mark', _vaultMark());
+  refreshSettingsHome(); updateBackupNudge();
+}
 
 function exportJSON() {
   if (!inventory.length && !soldInventory.length) { showToast('Nothing to back up yet', 'error'); return; }
@@ -5082,7 +5338,18 @@ function processJSONFile(file, mode) {
         if (!node) { showToast('That HTML file is not an ARMORY offline copy', 'error'); return; }
         text = node.textContent;
       }
+      loadBackupText(text);
+    } catch(err) {
+      showToast('Could not read that file', 'error');
+      console.error(err);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function loadBackupText(text) {
       const parsed = JSON.parse(text);
+      if (parsed && parsed.encrypted) { askBackupSecret(parsed); return; }
       const items  = Array.isArray(parsed) ? parsed : (parsed.inventory || []);
       const sold   = Array.isArray(parsed.sold) ? parsed.sold : null;
       if (!items.length && !(sold && sold.length)) { showToast('No firearms found in that file', 'error'); return; }
@@ -5096,12 +5363,6 @@ function processJSONFile(file, mode) {
       if (info) info.textContent = msg;
       const act = document.getElementById('jsonActions'); if (act) act.style.display = '';
       showToast(items.length + ' firearms ready — choose Merge or Replace', 'info');
-    } catch(err) {
-      showToast('Could not read that file', 'error');
-      console.error(err);
-    }
-  };
-  reader.readAsText(file);
 }
 
 function importJSONConfirm(mode) {
@@ -7019,7 +7280,7 @@ function exportInsurance(id) {
         </div></div>` : '';
 
   const html = `<!DOCTYPE html>
-<!-- ARMORY v3.3.3 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.4.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html><head><meta charset="UTF-8">
 <title>Insurance — ${g.make} ${g.model}</title>
 <style>
@@ -7093,7 +7354,7 @@ function exportAllInsurance() {
     </div>`).join('<div class="divider"></div>');
 
   const html = `<!DOCTYPE html>
-<!-- ARMORY v3.3.3 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.4.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html><head><meta charset="UTF-8">
 <title>ARMORY — Full Vault Insurance Report</title>
 <style>
