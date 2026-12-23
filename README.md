@@ -107,6 +107,14 @@ To ship a change:
 
 ## Changelog
 
+### 3.3.3
+- AI no longer fills in value or year: MSRP and model introduction year are not your gun's value or build year. Values filled by earlier versions are unchanged; check them.
+- Camera scan saves the photo and lets you correct make, model, serial and caliber before adding. The spec lookup no longer overrides what you confirmed.
+- Range, maintenance, sale and backup dates use your local date.
+- The demo firearms are added on a new install only; an emptied vault stays empty.
+- Bill of sale: **Save to record** inside the form stores what you typed (replaces the old Save BOS to Record button).
+- 4473 checklist: corrected the dealer's record retention period, and the blank checklist opens again.
+
 ### 3.3.2
 - **Privacy fix:** opening a firearm no longer contacts Groq. AI descriptions are written only when you tap **Write with AI**, and the serial number is never included.
 - **Security fix:** text from imported spreadsheets, backups and AI replies is now displayed as text and cannot run as code. Saved HTML documents open with scripting disabled, a content security policy limits where the app can connect, and restoring a backup can no longer replace your API key.

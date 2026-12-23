@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ARMORY v3.3.2 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.3.3 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -23,7 +23,7 @@
 
 <style>
 /* ═══════════════════════════════════════════════════════════
-   ARMORY v3.3.2 — iOS Dark Mode Design System
+   ARMORY v3.3.3 — iOS Dark Mode Design System
    Lazzaro Standard · Premium Firearms Vault
    ═══════════════════════════════════════════════════════════ */
 
@@ -2218,7 +2218,7 @@ select.filter-select:focus { border-color: var(--accent); }
   <div class="as-logo" style="font-size:72px;color:var(--accent-fg);">⬡</div>
   <div class="as-name">ARMORY</div>
   <div class="as-tag">FIREARMS INVENTORY SYSTEM</div>
-  <div class="as-ver" data-app-version>v3.3.2</div>
+  <div class="as-ver" data-app-version>v3.3.3</div>
   <button class="as-enter" onclick="splashEnter()">Enter →</button>
 </div>
 
@@ -2626,7 +2626,7 @@ select.filter-select:focus { border-color: var(--accent); }
       </div>
       <canvas id="captureCanvas"></canvas>
       <div class="camera-status" id="cameraStatus" style="min-height:40px">Position serial number, markings, or labels within the frame</div>
-      <div style="display:flex;gap:10px;justify-content:center;margin-bottom:16px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px">
         <button class="btn btn-primary" onclick="captureAndAnalyze()">📸 CAPTURE & ANALYZE</button>
         <button class="btn" onclick="switchCameraFacing()">🔄 FLIP CAMERA</button>
       </div>
@@ -2688,7 +2688,7 @@ select.filter-select:focus { border-color: var(--accent); }
           </button>
           <button class="sm-row" onclick="settingsGo('about')">
             <span class="sm-ico">ℹ️</span>
-            <span class="sm-txt"><strong>About &amp; help</strong><small><span data-app-version>v3.3.2</span> · guide, notes, our story</small></span>
+            <span class="sm-txt"><strong>About &amp; help</strong><small><span data-app-version>v3.3.3</span> · guide, notes, our story</small></span>
             <span class="sm-chev">›</span>
           </button>
         </div>
@@ -2812,7 +2812,7 @@ select.filter-select:focus { border-color: var(--accent); }
 
         <div style="text-align:center;padding:4px 0 18px">
           <div style="font-family:var(--heading);font-size:38px;letter-spacing:6px;color:var(--accent-fg);text-shadow:0 0 24px rgba(200,168,75,0.35)">⬡ ARMORY</div>
-          <div style="font-family:var(--font);font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-top:4px">FIREARMS INVENTORY SYSTEM · <span data-app-version>v3.3.2</span></div>
+          <div style="font-family:var(--font);font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-top:4px">FIREARMS INVENTORY SYSTEM · <span data-app-version>v3.3.3</span></div>
         </div>
 
         <div class="sm-group">
@@ -2843,7 +2843,7 @@ select.filter-select:focus { border-color: var(--accent); }
         </div>
 
         <div style="font-family:var(--font);font-size:10px;color:var(--text-dim);text-align:center;padding:8px 0;line-height:1.7">
-          <span data-app-version>v3.3.2</span> · © 2026 LAZLAB Creations. All Rights Reserved.<br>
+          <span data-app-version>v3.3.3</span> · © 2026 LAZLAB Creations. All Rights Reserved.<br>
           <a href="mailto:lazlab.io@gmail.com" style="color:inherit">lazlab.io@gmail.com</a> · All data stays on your device
         </div>
       </div>
@@ -2903,11 +2903,15 @@ select.filter-select:focus { border-color: var(--accent); }
 // ══════════════════════════════════════════
 //  APP VERSION — single source of truth (also drives the service-worker cache name)
 // ══════════════════════════════════════════
-const APP_VERSION = '3.3.2';
+const APP_VERSION = '3.3.3';
 // ══════════════════════════════════════════
 //  OUTPUT SAFETY — records can come from imported files and AI replies, so nothing in them is trusted as HTML.
 //  Any function that builds HTML from a record works on safeView(record); saving always uses the original.
 // ══════════════════════════════════════════
+// Today's date where the user is (toISOString gives the UTC date, which is tomorrow on a US evening)
+function localDate(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
 const _HTML_ESC = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };
 function esc(v) {
   const t = String(v == null ? '' : v);
@@ -3094,7 +3098,7 @@ const _PRELOAD_BY_ID = Object.fromEntries(_PRELOAD_DATA.map(d => [d.id, d]));
 (function() {
   if (window.ARMORY_BAKE) return;            // a baked offline copy brings its own vault
   const stored = localStorage.getItem('armory_inventory');
-  if (!stored || JSON.parse(stored).length === 0) {
+  if (stored === null) {   // brand-new install only: a vault the user emptied stays empty
     localStorage.setItem('armory_inventory', JSON.stringify(_PRELOAD_DATA));
   }
 })();
@@ -3165,7 +3169,7 @@ function rmaLogSession(id) {
   const rounds = parseInt(inp.value) || 0;
   if (rounds <= 0) { showToast('Enter rounds fired this session', 'error'); return; }
   g.range_rounds.total = (g.range_rounds.total||0) + rounds;
-  const today = new Date().toISOString().slice(0,10);
+  const today = localDate();
   if (!g.range_rounds.sessions) g.range_rounds.sessions = [];
   g.range_rounds.sessions.push({ date: today, rounds });
   inp.value = '';
@@ -3197,7 +3201,7 @@ function rmaSaveMaint(id, logEntry=false) {
   if (logEntry) {
     const noteEl = document.getElementById('maintNote_' + id);
     const note = noteEl ? noteEl.value.trim() : '';
-    const today = new Date().toISOString().slice(0,10);
+    const today = localDate();
     const checkedTasks = tasks.filter(k => g.maintenance.tasks[k])
       .map(k => ({'clean_barrel':'Barrel cleaned','clean_action':'Action cleaned','lubricate':'Lubricated',
         'inspect_feed':'Feed inspected','inspect_springs':'Springs checked','check_headspace':'Headspace checked',
@@ -3990,7 +3994,6 @@ function buildRmaSections(g) {
             <button class="btn btn-sm" onclick="generateBillOfSale('${g.id}')">📝 BILL OF SALE</button>
             <button class="btn btn-sm" onclick="generate4473Reminder('${g.id}')">📋 4473 CHECKLIST</button>
             <button class="btn btn-sm" onclick="exportInsurance('${g.id}')">🛡 INSURANCE REPORT</button>
-            <button class="btn btn-sm" onclick="saveBOSToRecord('${g.id}')" style="border-color:rgba(200,168,75,0.4);color:var(--accent-fg)">💾 SAVE BOS TO RECORD</button>
           </div>
         </div>
       </div>
@@ -4214,8 +4217,6 @@ async function aiUpdateFromDetail(id) {
     if (specs.capacity && !g.capacity) g.capacity = specs.capacity;
     if (specs.action && !g.action) g.action = specs.action;
     if (specs.finish && !g.finish) g.finish = specs.finish;
-    if (specs.year_introduced && !g.year) g.year = specs.year_introduced;
-    if (specs.msrp && !g.value) g.value = specs.msrp;
     if (specs.description) {
       const note = `[AI] ${specs.description}`;
       if (!g.notes || !g.notes.includes('[AI]')) {
@@ -4253,8 +4254,6 @@ Return ONLY a valid JSON object, no markdown, no explanation:
   "capacity": "e.g. 17+1",
   "action": "e.g. Semi-Auto",
   "finish": "e.g. Matte Black",
-  "year_introduced": "4-digit year only",
-  "msrp": "number only e.g. 599",
   "description": "2 sentence summary of this firearm"
 }
 
@@ -4272,8 +4271,6 @@ function applySpecsToForm(specs, existing) {
   if (specs.capacity && !existing.capacity) document.getElementById('f-capacity').value = specs.capacity;
   if (specs.action && !existing.action) document.getElementById('f-action').value = specs.action;
   if (specs.finish && !existing.finish) document.getElementById('f-finish').value = specs.finish;
-  if (specs.year_introduced && !existing.year) document.getElementById('f-year').value = specs.year_introduced;
-  if (specs.msrp && !existing.value) document.getElementById('f-value').value = specs.msrp;
   if (specs.description) {
     const notes = document.getElementById('f-notes');
     if (!notes.value) notes.value = specs.description;
@@ -4510,6 +4507,7 @@ async function captureAndAnalyze() {
 
   document.getElementById('cameraStatus').textContent = '🔍 Analyzing image...';
   document.getElementById('ocrSection').style.display='block';
+  document.getElementById('ocrResult').removeAttribute('style');
   document.getElementById('ocrResult').textContent = 'Processing with Groq Vision (Llama 4)...';
 
   if (!getApiKey()) {
@@ -4539,9 +4537,9 @@ Only populate fields where you can clearly read the information. Use empty strin
     try {
       const clean = text.replace(/```json|```/g,'').trim();
       scannedData = JSON.parse(clean);
-      document.getElementById('ocrResult').textContent =
-        Object.entries(scannedData).filter(([k,v])=>v).map(([k,v])=>`${k.toUpperCase()}: ${v}`).join('\n') || 'No readable text found in image';
-      document.getElementById('cameraStatus').textContent = '✓ Analysis complete';
+      scannedData.photo = 'data:image/jpeg;base64,' + imageData;
+      renderScanReview();
+      document.getElementById('cameraStatus').textContent = '✓ Check each field against the firearm before adding';
     } catch {
       scannedData = {};
       document.getElementById('ocrResult').textContent = text;
@@ -4553,8 +4551,25 @@ Only populate fields where you can clearly read the information. Use empty strin
   }
 }
 
+const SCAN_FIELDS = [['make','Make'],['model','Model'],['serial','Serial number'],['caliber','Caliber']];
+function renderScanReview() {
+  const extra = Object.entries(scannedData)
+    .filter(([k, v]) => v && k !== 'photo' && !SCAN_FIELDS.some(f => f[0] === k))
+    .map(([k, v]) => `${esc(k.toUpperCase())}: ${esc(v)}`).join('<br>');
+  const box = document.getElementById('ocrResult');
+  box.style.cssText = 'white-space:normal;max-height:none;overflow:visible';
+  box.innerHTML = SCAN_FIELDS.map(([k, label]) =>
+    `<label for="scan-${k}" style="display:block;font-size:11px;color:var(--text-dim);margin-top:8px">${label}</label>
+     <input id="scan-${k}" type="text" value="${esc(scannedData[k] || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;font-size:16px;padding:8px">`
+  ).join('') + (extra ? `<div style="margin-top:10px;font-size:12px">${extra}</div>` : '');
+}
+
 async function addScannedToInventory() {
-  if (!scannedData || (!scannedData.make && !scannedData.model && !scannedData.raw_text)) {
+  SCAN_FIELDS.forEach(([k]) => {
+    const el = document.getElementById('scan-' + k);
+    if (el) scannedData[k] = el.value.trim();
+  });
+  if (!scannedData || (!scannedData.make && !scannedData.model && !scannedData.serial && !scannedData.raw_text)) {
     showToast('No scan data to add — capture an image first', 'error');
     return;
   }
@@ -4590,7 +4605,7 @@ async function addScannedToInventory() {
     condition: 'GOOD',
     value: '',
     notes: scannedData.other ? `Scan notes: ${scannedData.other}` : '',
-    image_url: '',
+    image_url: scannedData.photo || '',
     added: new Date().toISOString()
   };
 
@@ -4612,8 +4627,6 @@ Return ONLY a JSON object with these exact fields (no markdown, no explanation):
   "capacity": "e.g. 17+1",
   "action": "${entry.action || 'e.g. Semi-Auto, Pump, Bolt-Action, DA/SA'}",
   "finish": "${entry.finish || 'e.g. Matte Black, Stainless, Blued'}",
-  "year_introduced": "year this model was introduced",
-  "msrp": "current MSRP in USD as number only",
   "country": "${scannedData.country || 'country of manufacture'}",
   "description": "2-3 sentence overview of this firearm"
 }
@@ -4624,18 +4637,16 @@ Use actual known specifications for this model. If a field is truly unknown use 
       const clean = resText.replace(/```json|```/g, '').trim();
       const specs = JSON.parse(clean);
 
-      entry.make = specs.make || entry.make;
-      entry.model = specs.model || entry.model;
+      entry.make = entry.make || specs.make || '';
+      entry.model = entry.model || specs.model || '';
       entry.type = specs.type || 'PISTOL';
-      entry.caliber = specs.caliber || entry.caliber;
-      entry.barrel_length = specs.barrel_length || entry.barrel_length;
+      entry.caliber = entry.caliber || specs.caliber || '';
+      entry.barrel_length = entry.barrel_length || specs.barrel_length || '';
       entry.overall_length = specs.overall_length || '';
       entry.weight = specs.weight || '';
       entry.capacity = specs.capacity || '';
-      entry.action = specs.action || entry.action;
-      entry.finish = specs.finish || entry.finish;
-      entry.year = specs.year_introduced || '';
-      entry.value = specs.msrp || '';
+      entry.action = entry.action || specs.action || '';
+      entry.finish = entry.finish || specs.finish || '';
       if (specs.description) {
         entry.notes = (entry.notes ? entry.notes + '\n\n' : '') + specs.description;
       }
@@ -4930,7 +4941,7 @@ function _markBackedUp() { localStorage.setItem('armory_last_backup', new Date()
 
 function exportJSON() {
   if (!inventory.length && !soldInventory.length) { showToast('Nothing to back up yet', 'error'); return; }
-  const date = new Date().toISOString().slice(0,10);
+  const date = localDate();
   _downloadBlob(new Blob([JSON.stringify(buildVaultSnapshot(), null, 2)], { type: 'application/json' }), `armory-backup-${date}.json`);
   const sold = soldInventory.length ? ` + ${soldInventory.length} sold` : '';
   const info = document.getElementById('jsonExportInfo');
@@ -5382,8 +5393,8 @@ function init() {
   }
 
   // NOTE (v3.1): the old "replace inventory with sample data when it has <=3 items and no photos"
-  // block was removed — it could overwrite a real collection. The demo vault is seeded once when the
-  // vault is empty (see _PRELOAD_DATA) and can be re-added any time from Settings → Manage.
+  // block was removed — it could overwrite a real collection. The demo vault is seeded once on a new
+  // install (see _PRELOAD_DATA) and can be re-added any time from Settings → Manage.
 }
 
 BlobStore.ready.then(() => hydrateVault()).catch(e => console.error('vault hydrate failed', e)).then(init);
@@ -5614,7 +5625,7 @@ function exportFeedback() {
   const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
-  a.href = url; a.download = `armory-notes-${new Date().toISOString().slice(0,10)}.txt`;
+  a.href = url; a.download = `armory-notes-${localDate()}.txt`;
   document.body.appendChild(a); a.click();
   setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
   showToast('Notes exported', 'success');
@@ -6373,7 +6384,7 @@ function openSellModal(id) {
     ((g.make || '') + ' ' + (g.model || '')).toUpperCase() +
     (g.serial_number ? ' · S/N ' + g.serial_number : '');
   document.getElementById('sell-price').value = g.value || '';
-  document.getElementById('sell-date').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('sell-date').value = localDate();
   document.getElementById('sell-buyer').value = '';
   document.getElementById('sell-payment').value = '';
   document.getElementById('sell-notes').value = '';
@@ -6414,6 +6425,7 @@ function confirmSell() {
     const bosHtml = buildBOSHtml(g, salePrice, saleDate, buyerName, payMethod);
     const b64 = 'data:text/html;base64,' + btoa(unescape(encodeURIComponent(bosHtml)));
     soldRecord.documents.push({
+      draft: true,
       name:  'bill-of-sale-' + (g.make || '').toLowerCase().replace(/\s+/g, '-') + '-' + (saleDate || 'undated') + '.html',
       label: 'Bill of Sale',
       type:  'text/html',
@@ -6704,27 +6716,31 @@ function restoreFromSold(soldId) {
   });
 }
 
-function saveBOSToRecord(id) {
-  const g = inventory.find(x => x.id === id);
-  if (!g) return;
+// Called by the Save button inside an open bill of sale, with whatever has been typed into it.
+function armorySaveBOS(recId, bosId, html) {
+  const active = inventory.find(x => x.id === recId);
+  const g = active || soldInventory.find(x => x.sold_id === recId);
+  if (!g) return false;
   if (!g.documents) g.documents = [];
-  const today = new Date().toISOString().slice(0, 10);
-  const bosHtml = buildBOSHtml(g, g.value || '', today, '', '');
-  const b64 = 'data:text/html;base64,' + btoa(unescape(encodeURIComponent(bosHtml)));
-  g.documents.push({
-    name: 'bill-of-sale-' + (g.make || '').toLowerCase().replace(/\s+/g, '-') + '-' + today + '.html',
+  const doc = {
+    bos_id: bosId,
+    name: 'bill-of-sale-' + (g.make || '').toLowerCase().replace(/\s+/g, '-') + '-' + localDate() + '.html',
     label: 'Bill of Sale',
     type: 'text/html',
-    data: b64,
-    added: new Date().toISOString(),
-  });
-  save();
-  refreshDocsGrid(id);
-  showToast('✓ Bill of Sale saved to documents', 'success');
+    data: 'data:text/html;base64,' + btoa(unescape(encodeURIComponent(html))),
+    added: new Date().toISOString()
+  };
+  // saving again, or filling in the copy made at the time of sale, replaces it instead of piling up
+  const i = g.documents.findIndex(d => d.bos_id === bosId || d.draft);
+  if (i >= 0) g.documents[i] = doc; else g.documents.push(doc);
+  if (active) { save(); refreshDocsGrid(recId); } else saveSold();
+  showToast('✓ Bill of Sale saved to this record', 'success');
+  return true;
 }
 
-function buildBOSHtml(g, salePrice, saleDate, buyerName, payMethod) {
-  g = safeView(g || {}); buyerName = esc(buyerName); payMethod = esc(payMethod);
+function buildBOSHtml(g, salePrice, saleDate, buyerName, payMethod, recId) {
+  g = safeView(g || {});
+  const bosId = uid(); buyerName = esc(buyerName); payMethod = esc(payMethod);
   const dateStr = saleDate
     ? new Date(saleDate + 'T12:00:00').toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'})
     : new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
@@ -6766,7 +6782,7 @@ h1{font-size:22px;letter-spacing:3px;text-transform:uppercase;text-align:center;
 .tb-btn{background:#c8a84b;color:#111;border:none;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:1.5px;padding:7px 18px;border-radius:2px;text-transform:uppercase}
 @media print{#print-toolbar{display:none!important}body{padding:20px}.fedit{border-bottom:1px solid #bbb!important;background:transparent!important}}
 </style></head><body>
-<div id="print-toolbar"><div class="tb-title">BILL OF SALE</div><div style="font-size:11px;color:#888">Fill in all fields, then print.</div><button class="tb-btn" onclick="window.print()">PRINT / SAVE PDF</button></div>
+<div id="print-toolbar"><div class="tb-title">BILL OF SALE</div><div style="font-size:11px;color:#888">Fill in all fields, then save or print.</div>${recId ? '<button class="tb-btn" id="bos-save" onclick="saveToArmory()">SAVE TO RECORD</button>' : ''}<button class="tb-btn" onclick="window.print()">PRINT / SAVE PDF</button></div>
 <h1>Bill of Sale</h1>
 <div class="subtitle">PRIVATE FIREARM TRANSFER · ARMORY VAULT RECORD</div>
 <div class="section">
@@ -6820,6 +6836,15 @@ h1{font-size:22px;letter-spacing:3px;text-transform:uppercase;text-align:center;
   <div class="sig-block"><div class="sig-line"></div><div class="sig-label">BUYER SIGNATURE</div><div style="margin-top:10px"><div class="sig-line"></div><div class="sig-label">PRINTED NAME / DATE</div></div></div>
 </div>
 <div class="footer">Generated by ARMORY Firearms Inventory System · Both parties should retain a signed copy · This document does not substitute for any legally required FFL transfer or background check.</div>
+${recId ? `<script>
+function saveToArmory() {
+  var o = window.opener;
+  if (!o || !o.armorySaveBOS) { alert('Open ARMORY and create the bill of sale again to save it.'); return; }
+  document.querySelectorAll('input').forEach(function (i) { i.setAttribute('value', i.value); });
+  if (o.armorySaveBOS('${recId}', '${bosId}', '<!DOCTYPE html>' + document.documentElement.outerHTML))
+    document.getElementById('bos-save').textContent = 'SAVED';
+}
+<\/script>` : ''}
 </body></html>`;
 }
 
@@ -6843,7 +6868,10 @@ function exportInsuranceFromSelect() {
 
 function generateBillOfSale(id, prefillPrice, prefillDate, prefillBuyer, prefillPayment) {
   const g = id ? (inventory.find(x => x.id === id) || soldInventory.find(x => x.id === id)) : null;
-  const html = buildBOSHtml(g || {}, prefillPrice || (g && g.value) || '', prefillDate || '', prefillBuyer || '', prefillPayment || '');
+  const recId = !g ? '' : inventory.includes(g) ? g.id : g.sold_id;
+  const sold = g && g.sold_id && !inventory.includes(g) ? g : {};
+  const html = buildBOSHtml(g || {}, prefillPrice || sold.sale_price || (g && g.value) || '', prefillDate || sold.sale_date || '',
+    prefillBuyer || sold.buyer_name || '', prefillPayment || sold.payment_method || '', recId);
   const blob = new Blob([html], { type: 'text/html' });
   const url  = URL.createObjectURL(blob);
   const win  = window.open(url, '_blank');
@@ -6902,11 +6930,11 @@ function generate4473Reminder(id) {
 
 <div class="section">
   <div class="section-title">Section A — Firearm Information (FFL Fills)</div>
-  ${['Manufacturer / Make: ' + (g.make||'___________'),
-     'Model: ' + (g.model||'___________'),
-     'Serial Number: ' + (g.serial_number||'___________'),
-     'Type (pistol, rifle, shotgun, receiver, etc.): ' + (g.type||'___________'),
-     'Caliber / Gauge: ' + (g.caliber||'___________'),
+  ${['Manufacturer / Make: ' + (g?.make||'___________'),
+     'Model: ' + (g?.model||'___________'),
+     'Serial Number: ' + (g?.serial_number||'___________'),
+     'Type (pistol, rifle, shotgun, receiver, etc.): ' + (g?.type||'___________'),
+     'Caliber / Gauge: ' + (g?.caliber||'___________'),
      'Importer (if applicable): ___________'
     ].map(t=>`<div class="check-item"><div class="check-box"></div><div>${t}</div></div>`).join('')}
 </div>
@@ -6931,7 +6959,7 @@ function generate4473Reminder(id) {
   <div class="section-title">NICS Background Check & Completion</div>
   ${['FFL submits NICS check via phone or e-Check system',
      'Receive PROCEED / DELAY / DENY response',
-     'If PROCEED: FFL completes transfer and retains 4473 for 20 years',
+     'If PROCEED: FFL completes transfer and keeps the 4473 for as long as it remains in business',
      'If DELAY: FFL may transfer after 3 business days if no denial issued',
      'If DENY: transfer cannot proceed — buyer may appeal via FBI NICS',
      'Keep a copy of the completed 4473 in your personal records'
@@ -6991,7 +7019,7 @@ function exportInsurance(id) {
         </div></div>` : '';
 
   const html = `<!DOCTYPE html>
-<!-- ARMORY v3.3.2 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.3.3 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html><head><meta charset="UTF-8">
 <title>Insurance — ${g.make} ${g.model}</title>
 <style>
@@ -7065,7 +7093,7 @@ function exportAllInsurance() {
     </div>`).join('<div class="divider"></div>');
 
   const html = `<!DOCTYPE html>
-<!-- ARMORY v3.3.2 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.3.3 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html><head><meta charset="UTF-8">
 <title>ARMORY — Full Vault Insurance Report</title>
 <style>
