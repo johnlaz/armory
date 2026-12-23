@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ARMORY v3.4.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.5.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -23,7 +23,7 @@
 
 <style>
 /* ═══════════════════════════════════════════════════════════
-   ARMORY v3.4.0 — iOS Dark Mode Design System
+   ARMORY v3.5.0 — iOS Dark Mode Design System
    Lazzaro Standard · Premium Firearms Vault
    ═══════════════════════════════════════════════════════════ */
 
@@ -2214,6 +2214,43 @@ select.filter-select:focus { border-color: var(--accent); }
   .nav-tab .nt-lab { font-size: 9px; letter-spacing: 0; }
   .nav-scan { flex-basis: 66px; }
 }
+
+/* ── 3.5 layout ── */
+#editModal .modal-footer { flex-wrap:wrap; }
+@media (max-width:640px) {
+  #editModal .modal-footer { gap:8px; }
+  #editModal .modal-footer .btn { flex:1 1 40%; justify-content:center; }
+  #editModal .modal-footer .btn-primary { flex-basis:100%; order:-1; }
+}
+#filterBtn { flex-shrink:0; }
+@media (min-width:521px) { #filterBtn { display:none; } }
+@media (max-width:520px) {
+  .toolbar .toolbar-row2:not(.open) { display:none; }
+  #searchTrigger .search-trigger-label, #selectModeBtnLabel { display:none; }
+  #searchTrigger, #selectModeBtn { min-width:46px; justify-content:center; }
+}
+.gun-card-line { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-top:8px; font-size:13px; color:var(--text-secondary); }
+.gun-card-cal { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.gun-card-value { font-weight:700; color:var(--text-primary); }
+.inventory-grid.view-small .gun-card-line { display:none; }
+.inventory-grid.view-list .gun-card { grid-template-columns:84px minmax(0,1fr) auto; }
+.inventory-grid.view-list .gun-card-img { width:84px; height:76px; }
+.inventory-grid.view-list .gun-card-img .type-badge { display:none; }
+.inventory-grid.view-list .gun-card-body { display:block; min-width:0; padding:8px 12px; }
+.inventory-grid.view-list .gun-card-brand, .inventory-grid.view-list .gun-card-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.inventory-grid.view-list .gun-card-line { margin-top:2px; justify-content:flex-start; }
+.inventory-grid.view-list .list-arrow { padding:0 12px; }
+.detail-img-wrap { position:relative; }
+.photo-menu { position:absolute; top:8px; right:8px; z-index:3; text-align:right; }
+.photo-menu summary { list-style:none; display:inline-flex; align-items:center; justify-content:center; min-width:44px; height:44px; padding:0 12px; border-radius:22px; background:rgba(10,10,12,0.65); color:#fff; font-size:14px; cursor:pointer; }
+.photo-menu summary::-webkit-details-marker { display:none; }
+.photo-menu-items { margin-top:6px; width:240px; border-radius:12px; overflow:hidden; background:#1c1c1e; }
+.photo-menu .photo-menu-items .detail-img-upload-btn { background:#1c1c1e; color:#D4AF37; padding:13px; }
+.toolbar .toolbar-row2 .clear-filters-btn { align-items:center; justify-content:center; }
+.select-mode-bar { flex-wrap:wrap; justify-content:center; }
+.select-mode-bar .sel-count { white-space:nowrap; }
+@media (max-width:520px) { .select-mode-bar .sel-count { flex-basis:100%; text-align:center; } }
+.detail-actions-top .btn { flex:1; justify-content:center; min-height:44px; }
 </style>
 
 </head>
@@ -2223,7 +2260,7 @@ select.filter-select:focus { border-color: var(--accent); }
   <div class="as-logo" style="font-size:72px;color:var(--accent-fg);">⬡</div>
   <div class="as-name">ARMORY</div>
   <div class="as-tag">FIREARMS INVENTORY SYSTEM</div>
-  <div class="as-ver" data-app-version>v3.4.0</div>
+  <div class="as-ver" data-app-version>v3.5.0</div>
   <button class="as-enter" onclick="splashEnter()">Enter →</button>
 </div>
 
@@ -2298,6 +2335,9 @@ select.filter-select:focus { border-color: var(--accent); }
           <span style="font-size:15px">☑</span>
           <span class="search-trigger-label" id="selectModeBtnLabel">SELECT</span>
         </button>
+        <button class="search-trigger" id="filterBtn" onclick="toggleFilters()" aria-expanded="false" aria-controls="filterRow">
+          <span class="search-trigger-label">FILTER</span><span id="filterCount"></span>
+        </button>
         <div class="view-toggle" style="margin-left:auto;flex-shrink:0">
           <button class="view-btn active" id="vbtn-grid" onclick="setView('grid')" title="Card View">⊞</button>
           <button class="view-btn" id="vbtn-small" onclick="setView('small')" title="Small Tiles">⊟</button>
@@ -2305,7 +2345,7 @@ select.filter-select:focus { border-color: var(--accent); }
         </div>
       </div>
       <!-- Row 2: Filters + Clear -->
-      <div class="toolbar-row2">
+      <div class="toolbar-row2" id="filterRow">
         <select class="filter-select" id="typeFilter" onchange="renderInventory(); updateClearBtn()">
           <option value="">ALL TYPES</option>
           <option>PISTOL</option><option>RIFLE</option><option>SHOTGUN</option>
@@ -2730,7 +2770,7 @@ select.filter-select:focus { border-color: var(--accent); }
           </button>
           <button class="sm-row" onclick="settingsGo('about')">
             <span class="sm-ico">ℹ️</span>
-            <span class="sm-txt"><strong>About &amp; help</strong><small><span data-app-version>v3.4.0</span> · guide, notes, our story</small></span>
+            <span class="sm-txt"><strong>About &amp; help</strong><small><span data-app-version>v3.5.0</span> · guide, notes, our story</small></span>
             <span class="sm-chev">›</span>
           </button>
         </div>
@@ -2856,7 +2896,7 @@ select.filter-select:focus { border-color: var(--accent); }
 
         <div style="text-align:center;padding:4px 0 18px">
           <div style="font-family:var(--heading);font-size:38px;letter-spacing:6px;color:var(--accent-fg);text-shadow:0 0 24px rgba(200,168,75,0.35)">⬡ ARMORY</div>
-          <div style="font-family:var(--font);font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-top:4px">FIREARMS INVENTORY SYSTEM · <span data-app-version>v3.4.0</span></div>
+          <div style="font-family:var(--font);font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-top:4px">FIREARMS INVENTORY SYSTEM · <span data-app-version>v3.5.0</span></div>
         </div>
 
         <div class="sm-group">
@@ -2887,7 +2927,7 @@ select.filter-select:focus { border-color: var(--accent); }
         </div>
 
         <div style="font-family:var(--font);font-size:10px;color:var(--text-dim);text-align:center;padding:8px 0;line-height:1.7">
-          <span data-app-version>v3.4.0</span> · © 2026 LAZLAB Creations. All Rights Reserved.<br>
+          <span data-app-version>v3.5.0</span> · © 2026 LAZLAB Creations. All Rights Reserved.<br>
           <a href="mailto:lazlab.io@gmail.com" style="color:inherit">lazlab.io@gmail.com</a> · All data stays on your device
         </div>
       </div>
@@ -2947,7 +2987,7 @@ select.filter-select:focus { border-color: var(--accent); }
 // ══════════════════════════════════════════
 //  APP VERSION — single source of truth (also drives the service-worker cache name)
 // ══════════════════════════════════════════
-const APP_VERSION = '3.4.0';
+const APP_VERSION = '3.5.0';
 // ══════════════════════════════════════════
 //  OUTPUT SAFETY — records can come from imported files and AI replies, so nothing in them is trusted as HTML.
 //  Any function that builds HTML from a record works on safeView(record); saving always uses the original.
@@ -3622,6 +3662,14 @@ function updateClearBtn() {
   const dirty = q || typeF || calF || stF || (sort && sort !== 'default');
   const btn   = document.getElementById('clearFiltersBtn');
   if (btn) btn.style.display = dirty ? 'flex' : 'none';
+  // the button says how many filters are on, so a short list is never a mystery while the row is closed
+  const n = [typeF, calF, stF, sort !== 'default' && sort].filter(Boolean).length;
+  document.getElementById('filterCount').textContent = n ? ' · ' + n : '';
+}
+
+function toggleFilters() {
+  const open = document.getElementById('filterRow').classList.toggle('open');
+  document.getElementById('filterBtn').setAttribute('aria-expanded', open);
 }
 
 function clearAllFilters() {
@@ -3699,49 +3747,22 @@ function renderInventory() {
     return;
   }
 
-  if (currentView === 'list') {
-    grid.innerHTML = items.map(g => `
-      <div class="gun-card" data-id="${g.id}">
-        <div class="gun-card-img${g.image_url ? ' pv-trigger' : ''}" ${g.image_url ? `data-pv="${g.id}" style="cursor:zoom-in"` : ''}>
-          ${cardImageHTML(g)}
-          <span class="type-badge">${g.type||'FIREARM'}</span>
+  grid.innerHTML = items.map(g => `
+    <div class="gun-card" data-id="${g.id}">
+      <div class="gun-card-img${g.image_url ? ' pv-trigger' : ''}" ${g.image_url ? `data-pv="${g.id}" style="cursor:zoom-in"` : ''}>
+        ${cardImageHTML(g)}
+        <span class="type-badge">${g.type||'FIREARM'}</span>
+      </div>
+      <div class="gun-card-body">
+        <div class="gun-card-brand">${g.make||'—'}</div>
+        <div class="gun-card-name">${g.model||'UNKNOWN MODEL'}</div>
+        <div class="gun-card-line">
+          <span class="gun-card-cal">${g.caliber||''}</span>
+          <span class="gun-card-value">${g.value ? '$'+Number(g.value).toLocaleString() : ''}</span>
         </div>
-        <div class="gun-card-body">
-          <div class="gun-card-name-block">
-            <div class="gun-card-brand">${g.make||'—'}</div>
-            <div class="gun-card-name">${g.model||'UNKNOWN MODEL'}</div>
-          </div>
-          <div class="gun-card-meta">
-            ${g.caliber ? `<span class="meta-chip">${g.caliber}</span>` : ''}
-            ${g.action ? `<span class="meta-chip">${g.action}</span>` : ''}
-            ${g.barrel_length ? `<span class="meta-chip">${g.barrel_length}</span>` : ''}
-            ${g.condition ? `<span class="meta-chip">${g.condition}</span>` : ''}
-            ${g.value ? `<span class="meta-chip">$${Number(g.value).toLocaleString()}</span>` : ''}
-          </div>
-          ${g.serial_number ? `<div class="gun-card-serial" style="margin-left:auto;white-space:nowrap">S/N: ${g.serial_number}</div>` : ''}
-        </div>
-        <div class="list-arrow">›</div>
-      </div>`).join('');
-  } else {
-    grid.innerHTML = items.map(g => `
-      <div class="gun-card" data-id="${g.id}">
-        <div class="gun-card-img${g.image_url ? ' pv-trigger' : ''}" ${g.image_url ? `data-pv="${g.id}" style="cursor:zoom-in"` : ''}>
-          ${cardImageHTML(g)}
-          <span class="type-badge">${g.type||'FIREARM'}</span>
-        </div>
-        <div class="gun-card-body">
-          <div class="gun-card-brand">${g.make||'—'}</div>
-          <div class="gun-card-name">${g.model||'UNKNOWN MODEL'}</div>
-          <div class="gun-card-meta">
-            ${g.caliber ? `<span class="meta-chip">${g.caliber}</span>` : ''}
-            ${g.action ? `<span class="meta-chip">${g.action}</span>` : ''}
-            ${g.condition ? `<span class="meta-chip">${g.condition}</span>` : ''}
-            ${g.value ? `<span class="meta-chip">$${Number(g.value).toLocaleString()}</span>` : ''}
-          </div>
-          ${g.serial_number ? `<div class="gun-card-serial">S/N: ${g.serial_number}</div>` : ''}
-        </div>
-      </div>`).join('');
-  }
+      </div>
+      ${currentView === 'list' ? '<div class="list-arrow">›</div>' : ''}
+    </div>`).join('');
   updateStats();
   updateBackupNudge();
 }
@@ -3823,11 +3844,16 @@ function showDetail(id) {
               : detailHeroImage(g)
             }
           </div>
+          <details class="photo-menu">
+            <summary aria-label="Photo options">📷${g.image_url ? '' : ' Add photo'}</summary>
+            <div class="photo-menu-items" onclick="this.parentElement.open=false">
           <label class="detail-img-upload-btn" title="Upload or replace photo">
             📷 ${g.image_url ? 'REPLACE PHOTO' : 'ADD PHOTO'}
             <input type="file" accept="image/*" style="display:none" onchange="handleDetailImageUpload(event,'${g.id}')">
           </label>
           <button class="detail-img-upload-btn" onclick="openLogoPicker('${g.id}')" title="Pick from manufacturer logos">🏷 USE MANUFACTURER LOGO</button>
+            </div>
+          </details>
         </div>
         ${g.gallery && g.gallery.length ? `
         <div style="margin-top:10px">
@@ -3844,6 +3870,10 @@ function showDetail(id) {
         <div>
           <div class="detail-brand">${g.make||''}</div>
           <div class="detail-name">${g.model||'UNKNOWN'}</div>
+        </div>
+        <div class="detail-actions detail-actions-top">
+          <button class="btn" onclick="openEditModal('${g.id}')">✏ EDIT</button>
+          <button class="btn" onclick="openDetailShareModal('${g.id}')" style="border-color:var(--accent-border);color:var(--accent-fg)">⬡ SHARE</button>
         </div>
         <div class="detail-specs-grid">
           ${spec('TYPE', g.type)}
@@ -3863,9 +3893,7 @@ function showDetail(id) {
         </div>
         ${g.notes ? `<div class="detail-description" style="font-size:13px"><strong style="color:var(--accent-fg);font-family:var(--font);font-size:10px;letter-spacing:2px">NOTES</strong><br><br>${g.notes}</div>` : ''}
         <div class="detail-actions">
-          <button class="btn" onclick="openEditModal('${g.id}')">✏ EDIT</button>
           <button class="btn" id="detailAiUpdateBtn" onclick="aiUpdateFromDetail('${g.id}')">🤖 AI UPDATE SPECS</button>
-          <button class="btn" onclick="openDetailShareModal('${g.id}')" style="border-color:var(--accent-border);color:var(--accent-fg)">⬡ SHARE</button>
         </div>
         <div id="detailAiStatus" style="display:none;margin-top:10px">
           <span style="display:flex;align-items:center;gap:8px;font-family:var(--font);font-size:11px;color:var(--accent-fg)">
@@ -7280,7 +7308,7 @@ function exportInsurance(id) {
         </div></div>` : '';
 
   const html = `<!DOCTYPE html>
-<!-- ARMORY v3.4.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.5.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html><head><meta charset="UTF-8">
 <title>Insurance — ${g.make} ${g.model}</title>
 <style>
@@ -7354,7 +7382,7 @@ function exportAllInsurance() {
     </div>`).join('<div class="divider"></div>');
 
   const html = `<!DOCTYPE html>
-<!-- ARMORY v3.4.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.5.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html><head><meta charset="UTF-8">
 <title>ARMORY — Full Vault Insurance Report</title>
 <style>

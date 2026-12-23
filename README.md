@@ -107,6 +107,12 @@ To ship a change:
 
 ## Changelog
 
+### 3.5.0
+- Phones: the four filters sit behind one **Filter** button that shows how many are on.
+- Cards and list rows show name, caliber and value only; list rows are about half as tall.
+- Firearm page: Edit and Share sit under the name; photo options are behind the camera button on the photo.
+- Add/Edit form: the Cancel button is no longer cut off.
+
 ### 3.4.0
 - **Encrypted backups** (AES-256-GCM, PBKDF2-SHA256, 600,000 iterations) that open with a passphrase or a recovery code. Each file is opened and compared before it is saved. Unencrypted export is still available.
 - **Backup reminder** on the vault screen when your records have never been backed up, or have changed and the last backup is over a week old.
