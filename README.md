@@ -107,6 +107,11 @@ To ship a change:
 
 ## Changelog
 
+### 3.3.2
+- **Privacy fix:** opening a firearm no longer contacts Groq. AI descriptions are written only when you tap **Write with AI**, and the serial number is never included.
+- **Security fix:** text from imported spreadsheets, backups and AI replies is now displayed as text and cannot run as code. Saved HTML documents open with scripting disabled, a content security policy limits where the app can connect, and restoring a backup can no longer replace your API key.
+- **Spreadsheet fix:** CSV now includes range logs, maintenance and accessories; CSV and Excel both include purchase date and storage location. Importing a sheet with blank or missing columns no longer erases existing history or photos.
+
 ### 3.3.1
 - Storage meter now separates ARMORY's own record storage from other apps on the same site (every app on johnlaz.github.io shares one ~5M-character localStorage budget) and names the largest other keys.
 

@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<!-- ARMORY v3.3.1 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.3.2 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: mediastream:; connect-src 'self' data: blob: https://api.groq.com; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="description" content="ARMORY — private, offline-first firearms inventory with AI spec fill, range logs and insurance-ready reports.">
 
 <link rel="manifest" href="./manifest.json">
@@ -22,7 +23,7 @@
 
 <style>
 /* ═══════════════════════════════════════════════════════════
-   ARMORY v3.3.1 — iOS Dark Mode Design System
+   ARMORY v3.3.2 — iOS Dark Mode Design System
    Lazzaro Standard · Premium Firearms Vault
    ═══════════════════════════════════════════════════════════ */
 
@@ -2217,7 +2218,7 @@ select.filter-select:focus { border-color: var(--accent); }
   <div class="as-logo" style="font-size:72px;color:var(--accent-fg);">⬡</div>
   <div class="as-name">ARMORY</div>
   <div class="as-tag">FIREARMS INVENTORY SYSTEM</div>
-  <div class="as-ver" data-app-version>v3.3.1</div>
+  <div class="as-ver" data-app-version>v3.3.2</div>
   <button class="as-enter" onclick="splashEnter()">Enter →</button>
 </div>
 
@@ -2687,7 +2688,7 @@ select.filter-select:focus { border-color: var(--accent); }
           </button>
           <button class="sm-row" onclick="settingsGo('about')">
             <span class="sm-ico">ℹ️</span>
-            <span class="sm-txt"><strong>About &amp; help</strong><small><span data-app-version>v3.3.1</span> · guide, notes, our story</small></span>
+            <span class="sm-txt"><strong>About &amp; help</strong><small><span data-app-version>v3.3.2</span> · guide, notes, our story</small></span>
             <span class="sm-chev">›</span>
           </button>
         </div>
@@ -2781,7 +2782,7 @@ select.filter-select:focus { border-color: var(--accent); }
           </div>
           <input type="file" id="fileInput" style="display:none" accept=".xlsx,.xls,.csv" onchange="importFile(event)">
           <button class="btn" style="width:100%" onclick="downloadTemplate()">⬇ DOWNLOAD TEMPLATE</button>
-          <p class="settings-hint" style="margin-top:10px">Columns: make · model · type · caliber · serial_number · barrel_length · overall_length · weight · finish · capacity · action · year · condition · value · notes</p>
+          <p class="settings-hint" style="margin-top:10px">Columns: make · model · type · caliber · serial_number · barrel_length · overall_length · weight · finish · capacity · action · year · condition · value · purchase_date · storage_location · notes</p>
         </div>
         <div class="sm-card">
           <div class="sm-card-title">📤 Export</div>
@@ -2811,7 +2812,7 @@ select.filter-select:focus { border-color: var(--accent); }
 
         <div style="text-align:center;padding:4px 0 18px">
           <div style="font-family:var(--heading);font-size:38px;letter-spacing:6px;color:var(--accent-fg);text-shadow:0 0 24px rgba(200,168,75,0.35)">⬡ ARMORY</div>
-          <div style="font-family:var(--font);font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-top:4px">FIREARMS INVENTORY SYSTEM · <span data-app-version>v3.3.1</span></div>
+          <div style="font-family:var(--font);font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-top:4px">FIREARMS INVENTORY SYSTEM · <span data-app-version>v3.3.2</span></div>
         </div>
 
         <div class="sm-group">
@@ -2842,7 +2843,7 @@ select.filter-select:focus { border-color: var(--accent); }
         </div>
 
         <div style="font-family:var(--font);font-size:10px;color:var(--text-dim);text-align:center;padding:8px 0;line-height:1.7">
-          <span data-app-version>v3.3.1</span> · © 2026 LAZLAB Creations. All Rights Reserved.<br>
+          <span data-app-version>v3.3.2</span> · © 2026 LAZLAB Creations. All Rights Reserved.<br>
           <a href="mailto:lazlab.io@gmail.com" style="color:inherit">lazlab.io@gmail.com</a> · All data stays on your device
         </div>
       </div>
@@ -2902,7 +2903,40 @@ select.filter-select:focus { border-color: var(--accent); }
 // ══════════════════════════════════════════
 //  APP VERSION — single source of truth (also drives the service-worker cache name)
 // ══════════════════════════════════════════
-const APP_VERSION = '3.3.1';
+const APP_VERSION = '3.3.2';
+// ══════════════════════════════════════════
+//  OUTPUT SAFETY — records can come from imported files and AI replies, so nothing in them is trusted as HTML.
+//  Any function that builds HTML from a record works on safeView(record); saving always uses the original.
+// ══════════════════════════════════════════
+const _HTML_ESC = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };
+function esc(v) {
+  const t = String(v == null ? '' : v);
+  return /[&<>"']/.test(t) ? t.replace(/[&<>"']/g, c => _HTML_ESC[c]) : t;
+}
+const _SAFE = new WeakSet();
+function safeView(v) {
+  if (typeof v === 'string') return esc(v);
+  if (!v || typeof v !== 'object' || _SAFE.has(v)) return v;
+  const out = Array.isArray(v) ? v.map(safeView)
+    : Object.fromEntries(Object.entries(v).map(([k, x]) => [esc(k), safeView(x)]));
+  _SAFE.add(out);
+  return out;
+}
+// Ids end up inside onclick="…" handlers, where HTML escaping is not enough, so they are restricted to plain characters.
+function cleanRecords(list) {
+  const okId = x => typeof x === 'string' && /^[\w-]{1,64}$/.test(x);
+  list.forEach(g => {
+    if (!okId(g.id)) g.id = uid();
+    if (g.sold_id !== undefined && !okId(g.sold_id)) g.sold_id = uid();
+    if (g.range_rounds) {
+      g.range_rounds.total = Number(g.range_rounds.total) || 0;
+      g.range_rounds.sessions = (Array.isArray(g.range_rounds.sessions) ? g.range_rounds.sessions : [])
+        .map(x => ({ ...x, rounds: Number(x.rounds) || 0 }));
+    }
+  });
+  return list;
+}
+
 function stampVersion() {
   document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = 'v' + APP_VERSION; });
 }
@@ -3142,7 +3176,7 @@ function rmaLogSession(id) {
   const logEl = document.getElementById('rmaLog_' + id);
   if (logEl) {
     const recent = g.range_rounds.sessions.slice(-3).reverse();
-    logEl.innerHTML = recent.map(s => `<div class="rma-log-entry">${s.date} — ${s.rounds.toLocaleString()} rounds</div>`).join('');
+    logEl.innerHTML = recent.map(s => `<div class="rma-log-entry">${esc(s.date)} — ${s.rounds.toLocaleString()} rounds</div>`).join('');
   }
   save();
   updateStats();
@@ -3377,7 +3411,7 @@ async function grokVision(prompt, base64Image, mimeType='image/jpeg') {
   throw new Error(lastError || 'No vision model available. Daily quota resets at midnight UTC.');
 }
 
-const TEMPLATE_COLS = ['make','model','type','caliber','serial_number','barrel_length','overall_length','weight','finish','capacity','action','year','condition','value','notes','image_url','logo_url','range_rounds_total','range_rounds_sessions','maintenance_last_service','maintenance_tasks','maintenance_log','accessories'];
+const TEMPLATE_COLS = ['make','model','type','caliber','serial_number','barrel_length','overall_length','weight','finish','capacity','action','year','condition','value','purchase_date','storage_location','notes','image_url','logo_url','range_rounds_total','range_rounds_sessions','maintenance_last_service','maintenance_tasks','maintenance_log','accessories'];
 
 // ── MANUFACTURER LOGO MAP ──
 const LOGO_MAP = {
@@ -3423,7 +3457,7 @@ const _logoCache = {};
 
 function getLogoUrl(make) {
   if (!make) return null;
-  const key = make.toLowerCase().trim();
+  const key = make.replace(/&amp;/g, '&').toLowerCase().trim();
   // exact match
   if (LOGO_MAP[key]) return LOGO_MAP[key];
   // starts-with match (e.g. "springfield" matches "springfield armory")
@@ -3603,6 +3637,7 @@ function renderInventory() {
     }
   });
 
+  items = items.map(safeView);
   const grid = document.getElementById('inventoryGrid');
   grid.className = 'inventory-grid' + (currentView !== 'grid' ? ' view-' + currentView : '');
 
@@ -3683,7 +3718,7 @@ function updateCaliberFilter() {
   const cals = [...new Set(inventory.map(g => g.caliber).filter(Boolean))].sort();
   const sel = document.getElementById('caliberFilter');
   const cur = sel.value;
-  sel.innerHTML = '<option value="">ALL CALIBERS</option>' + cals.map(c => `<option ${c===cur?'selected':''}>${c}</option>`).join('');
+  sel.innerHTML = '<option value="">ALL CALIBERS</option>' + cals.map(c => `<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
 }
 
 // ══════════════════════════════════════════
@@ -3721,8 +3756,9 @@ function updateDetailNav(id) {
 }
 
 function showDetail(id) {
-  const g = inventory.find(x => x.id === id);
-  if (!g) return;
+  const rec = inventory.find(x => x.id === id);
+  if (!rec) return;
+  const g = safeView(rec);
   const content = document.getElementById('detailContent');
   content.innerHTML = `
     <div class="detail-hero">
@@ -3795,7 +3831,7 @@ function showDetail(id) {
         <div class="section-title" style="margin:0;border:none;padding:0;display:flex;align-items:center;justify-content:space-between;width:100%">
           <span>AI DESCRIPTION</span>
           <div style="display:flex;align-items:center;gap:8px">
-            <button id="aiDescRefreshBtn" onclick="event.stopPropagation();refreshAIDescription('${g.id}')" title="Force re-fetch AI description" style="background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--font);font-size:9px;letter-spacing:1px;padding:3px 8px;border-radius:2px;cursor:pointer;${g.ai_description ? 'display:none' : ''}">↺ REFRESH</button>
+            <button id="aiDescRefreshBtn" onclick="event.stopPropagation();refreshAIDescription('${g.id}')" title="Force re-fetch AI description" style="background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--font);font-size:9px;letter-spacing:1px;padding:3px 8px;border-radius:2px;cursor:pointer;display:none">↺ REFRESH</button>
             <span class="collapsible-chevron">▾</span>
           </div>
         </div>
@@ -3804,7 +3840,7 @@ function showDetail(id) {
         <div class="detail-description" id="aiDesc" style="margin-top:12px">
           ${g.ai_description
             ? g.ai_description.split('\n\n').map(p => p ? `<p style="margin-bottom:12px">${p}</p>` : '').join('')
-            : '<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div> <span>Fetching firearm data...</span></div>'
+            : `<button class="btn" onclick="refreshAIDescription('${g.id}')">✍ WRITE WITH AI</button><p style="font-size:12px;color:var(--text-dim);margin-top:8px">Sends make, model, caliber and year to Groq. Your serial number is never sent.</p>`
           }
         </div>
       </div>
@@ -3819,7 +3855,6 @@ function showDetail(id) {
   detailTab.classList.add('tab-visible');
   switchScreen('detail-screen', detailTab);
   updateDetailNav(id);
-  if (!g.ai_description) fetchAIDescription(g);
 }
 
 function spec(label, value, mono=false) {
@@ -3982,7 +4017,7 @@ async function fetchAIDescription(g) {
       g.ai_description = null;
       save();
     } else {
-      el.innerHTML = g.ai_description.split('\n\n').map(p => p ? `<p style="margin-bottom:12px">${p}</p>` : '').join('');
+      el.innerHTML = esc(g.ai_description).split('\n\n').map(p => p ? `<p style="margin-bottom:12px">${p}</p>` : '').join('');
       return;
     }
   }
@@ -3991,7 +4026,7 @@ async function fetchAIDescription(g) {
     return;
   }
   try {
-    const prompt = `You are a passionate firearms historian and expert. Write an engaging, narrative description of the ${g.make} ${g.model}${g.caliber ? ' chambered in ' + g.caliber : ''}${g.year ? ', ' + g.year : ''}. Tell the story of this firearm — its origins, what makes it special, why collectors and shooters prize it, its place in history or popular culture, and what it's like to own and shoot one. ${g.serial_number && g.serial_number !== 'N/A' ? `Serial number ${g.serial_number} — note anything that can be inferred about production era or variant.` : ''} Write 3-4 flowing paragraphs in an enthusiastic but authoritative voice — the kind of description that makes a collector proud to have this piece in their vault. No bullet points, no headers, no numbered lists. Pure narrative prose.`;
+    const prompt = `You are a passionate firearms historian and expert. Write an engaging, narrative description of the ${g.make} ${g.model}${g.caliber ? ' chambered in ' + g.caliber : ''}${g.year ? ', ' + g.year : ''}. Tell the story of this firearm — its origins, what makes it special, why collectors and shooters prize it, its place in history or popular culture, and what it's like to own and shoot one. Write 3-4 flowing paragraphs in an enthusiastic but authoritative voice — the kind of description that makes a collector proud to have this piece in their vault. No bullet points, no headers, no numbered lists. Pure narrative prose.`;
 
     // Route through grokText() — it already runs the fallback chain (preferred model → live
     // model cache → hardcoded last resorts) and strips any <think>/chain-of-thought output,
@@ -4002,7 +4037,7 @@ async function fetchAIDescription(g) {
     // Save and lock in — once set, never auto-fetch again
     g.ai_description = text;
     save();
-    el.innerHTML = text.split('\n\n').map(p => p ? `<p style="margin-bottom:12px">${p}</p>` : '').join('');
+    el.innerHTML = esc(text).split('\n\n').map(p => p ? `<p style="margin-bottom:12px">${p}</p>` : '').join('');
     // Hide the refresh button now that we have a locked description
     const refreshBtn = document.getElementById('aiDescRefreshBtn');
     if (refreshBtn) refreshBtn.style.display = 'none';
@@ -4010,7 +4045,7 @@ async function fetchAIDescription(g) {
     // On failure: show error + retry — never blank out any existing content
     el.innerHTML = `<div style="color:var(--text-dim);font-family:var(--font);font-size:11px;padding:8px;border:1px solid var(--border);border-radius:4px">
       <div style="color:var(--red);margin-bottom:6px">⚠ Could not load description</div>
-      <div style="margin-bottom:8px;line-height:1.5">${e.message}</div>
+      <div style="margin-bottom:8px;line-height:1.5">${esc(e.message)}</div>
       <button onclick="fetchAIDescription(inventory.find(x=>x.id==='${g.id}'))" style="background:var(--bg-panel);border:1px solid var(--border);color:var(--accent-fg);font-family:var(--font);font-size:10px;letter-spacing:1px;padding:4px 10px;cursor:pointer;border-radius:2px">↺ RETRY</button>
     </div>`;
   }
@@ -4442,10 +4477,10 @@ async function startCamera() {
         statusEl.innerHTML = 'Camera ready (basic mode)';
         return;
       } catch(e2) {
-        html = `<span style="color:var(--red)">⚠ Could not start camera: ${e2.message}</span>`;
+        html = `<span style="color:var(--red)">⚠ Could not start camera: ${esc(e2.message)}</span>`;
       }
     } else {
-      html = `<span style="color:var(--red)">⚠ Camera error: ${e.message}</span><br>
+      html = `<span style="color:var(--red)">⚠ Camera error: ${esc(e.message)}</span><br>
         <span style="color:var(--text-secondary)">Make sure camera permissions are enabled in your browser or device settings.</span>`;
     }
 
@@ -4641,6 +4676,13 @@ function handleFileDrop(e) {
 
 function importFile(e) { processImportFile(e.target.files[0]); }
 
+function _sheetJSON(v) { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+// Excel turns a typed date into a day number; bring it back to YYYY-MM-DD.
+function _sheetDate(v) {
+  if (typeof v === 'number' && v > 0) return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);
+  return String(v || '').trim();
+}
+
 function processImportFile(file) {
   if (!file) return;
   const ext = file.name.split('.').pop().toLowerCase();
@@ -4679,22 +4721,23 @@ function processImportFile(file) {
           condition:     String(row.condition||row.Condition||'').toUpperCase() || undefined,
           value:         String(row.value||row.Value||'') || undefined,
           notes:         String(row.notes||row.Notes||'') || undefined,
-          image_url:     String(row.image_url||row.image||'') || undefined,
-          logo_url:      String(row.logo_url||row.logo||'') || undefined,
+          image_url:     (v => v.startsWith('[IMAGE') ? undefined : v || undefined)(String(row.image_url||row.image||'')),
+          logo_url:      (v => v.startsWith('[IMAGE') ? undefined : v || undefined)(String(row.logo_url||row.logo||'')),
+          purchase_date: _sheetDate(row.purchase_date) || undefined,
+          storage_location: String(row.storage_location||'') || undefined,
           range_rounds:  (() => {
             const total = parseInt(row.range_rounds_total)||0;
-            let sessions = [];
-            try { sessions = JSON.parse(row.range_rounds_sessions||'[]'); } catch(e){}
-            return { total, sessions };
+            const sessions = _sheetJSON(row.range_rounds_sessions) || [];
+            return total || sessions.length ? { total, sessions } : undefined;
           })(),
           maintenance:   (() => {
-            let tasks={}, log=[];
-            try { tasks = JSON.parse(row.maintenance_tasks||'{}'); } catch(e){}
-            try { log   = JSON.parse(row.maintenance_log||'[]');   } catch(e){}
-            return { last_service: String(row.maintenance_last_service||''), tasks, log };
+            const tasks = _sheetJSON(row.maintenance_tasks) || {}, log = _sheetJSON(row.maintenance_log) || [];
+            const last_service = _sheetDate(row.maintenance_last_service);
+            return last_service || log.length || Object.keys(tasks).length ? { last_service, tasks, log } : undefined;
           })(),
           accessories:   (() => {
-            try { return JSON.parse(row.accessories||'{}'); } catch(e){ return {}; }
+            const a = _sheetJSON(row.accessories);
+            return a && Object.keys(a).length ? a : undefined;
           })(),
         };
         // Strip undefined keys
@@ -4706,12 +4749,12 @@ function processImportFile(file) {
         if (existing) {
           // Update only fields that differ and are non-empty in the import
           Object.keys(incoming).forEach(k => {
-            if (incoming[k] !== undefined && incoming[k] !== '' && incoming[k] !== existing[k]) {
+            if (!['range_rounds','maintenance','accessories'].includes(k) && incoming[k] !== '' && incoming[k] !== existing[k]) {
               existing[k] = incoming[k];
             }
           });
           // Merge RMA fields — keep existing data, add new
-          if (incoming.range_rounds && incoming.range_rounds.total > (existing.range_rounds||{}).total) {
+          if (incoming.range_rounds && incoming.range_rounds.total > ((existing.range_rounds||{}).total || 0)) {
             existing.range_rounds = incoming.range_rounds;
           }
           if (incoming.maintenance) {
@@ -4722,7 +4765,7 @@ function processImportFile(file) {
             const existDates = new Set((existing.maintenance.log||[]).map(e=>e.date+e.note));
             (incoming.maintenance.log||[]).forEach(e => { if (!existDates.has(e.date+e.note)) existing.maintenance.log.push(e); });
           }
-          if (incoming.accessories) Object.assign(existing.accessories||{}, incoming.accessories);
+          if (incoming.accessories) existing.accessories = { ...(existing.accessories||{}), ...incoming.accessories };
           updated++;
         } else {
           inventory.push({
@@ -4734,6 +4777,7 @@ function processImportFile(file) {
           added++;
         }
       });
+      cleanRecords(inventory);
       save(); renderInventory();
       const parts = [];
       if (added)   parts.push(`${added} added`);
@@ -4788,40 +4832,40 @@ function parseCSV(text) {
   });
 }
 
+// One field map for both spreadsheet formats, so CSV and Excel can never drift apart again.
+function toSheetRow(g) {
+  const rr = g.range_rounds || {}, m = g.maintenance || {};
+  const derived = {
+    range_rounds_total: rr.total || 0,
+    range_rounds_sessions: JSON.stringify(rr.sessions || []),
+    maintenance_last_service: m.last_service || '',
+    maintenance_tasks: JSON.stringify(m.tasks || {}),
+    maintenance_log: JSON.stringify(m.log || []),
+    accessories: JSON.stringify(g.accessories || {})
+  };
+  return Object.fromEntries(TEMPLATE_COLS.map(c => [c, c in derived ? derived[c] : (g[c] ?? '')]));
+}
+
 function exportInventory() {
   if (!inventory.length) { showToast('No firearms to export', 'error'); return; }
-  const cap = v => {
-    if (!v) return '';
-    const s = v.toString();
-    if (s.startsWith('data:')) return '[IMAGE - use CSV export to preserve]';
-    return s.length > 32767 ? s.substring(0, 32767) : s;
-  };
-  const data = inventory.map(g => ({
-    make:g.make, model:g.model, type:g.type, caliber:g.caliber,
-    serial_number:g.serial_number, barrel_length:g.barrel_length,
-    overall_length:g.overall_length, weight:g.weight, finish:g.finish,
-    capacity:g.capacity, action:g.action, year:g.year,
-    condition:g.condition, value:g.value, notes:g.notes,
-    image_url:cap(g.image_url), logo_url:cap(g.logo_url),
-    range_rounds_total: (g.range_rounds||{}).total||0,
-    range_rounds_sessions: JSON.stringify((g.range_rounds||{}).sessions||[]),
-    maintenance_last_service: (g.maintenance||{}).last_service||'',
-    maintenance_tasks: JSON.stringify((g.maintenance||{}).tasks||{}),
-    maintenance_log: JSON.stringify((g.maintenance||{}).log||[]),
-    accessories: JSON.stringify(g.accessories||{})
-  }));
+  let photosLeftOut = 0;
+  const data = inventory.map(g => {
+    const row = toSheetRow(g);
+    for (const k in row) {
+      const v = String(row[k]);
+      if (v.length <= 32767) continue;                       // Excel's per-cell limit
+      if (k === 'image_url' || k === 'logo_url') { row[k] = ''; photosLeftOut++; }
+      else row[k] = v.slice(0, 32767);
+    }
+    return row;
+  });
   try {
-    const ws = XLSX.utils.json_to_sheet(data);
+    const ws = XLSX.utils.json_to_sheet(data, { header: TEMPLATE_COLS });
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Inventory');
     const wbout = XLSX.write(wb, {bookType:'xlsx', type:'array'});
-    const blob = new Blob([wbout], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'armory_inventory.xlsx';
-    document.body.appendChild(a); a.click();
-    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
-    showToast('Inventory exported', 'success');
+    _downloadBlob(new Blob([wbout], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), 'armory_inventory.xlsx');
+    showToast(photosLeftOut ? 'Exported. Photos are too large for Excel — use a backup file to keep them.' : 'Inventory exported', 'success', 5000);
   } catch(e) {
     showToast('Export failed: ' + e.message, 'error');
   }
@@ -4830,10 +4874,11 @@ function exportInventory() {
 function exportInventoryCSV() {
   if (!inventory.length) { showToast('No firearms to export', 'error'); return; }
   const rows = [TEMPLATE_COLS.join(',')];
-  inventory.forEach(g => rows.push(TEMPLATE_COLS.map(c => `"${(g[c]||'').toString().replace(/"/g,'""')}"`).join(',')));
-  const blob = new Blob([rows.join('\n')], {type:'text/csv'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'armory_inventory.csv'; a.click();
+  inventory.forEach(g => {
+    const row = toSheetRow(g);
+    rows.push(TEMPLATE_COLS.map(c => `"${String(row[c]).replace(/"/g,'""')}"`).join(','));
+  });
+  _downloadBlob(new Blob([rows.join('\n')], {type:'text/csv'}), 'armory_inventory.csv');
   showToast('CSV exported', 'success');
 }
 
@@ -4925,6 +4970,7 @@ function bakeIngest(rerender) {
   if (b.settings && b.settings.text_model) localStorage.setItem('armory_text_model', b.settings.text_model);
   if (b.settings && b.settings.view) localStorage.setItem('armory_view', b.settings.view);
   if (b.feedback) localStorage.setItem('armory_feedback', JSON.stringify(b.feedback));
+  cleanRecords(inventory); cleanRecords(soldInventory);
   localStorage.setItem('armory_bake_id', b.baked);
   _BAKE.ingest = false; _BAKE.pending = false;
   save(); saveSold();
@@ -5059,7 +5105,6 @@ function importJSONConfirm(mode) {
 
   function restoreSettingsAndFeedback() {
     if (settings) {
-      if (settings.api_key)    localStorage.setItem('armory_api_key', settings.api_key);   // very old backups only
       if (settings.text_model) localStorage.setItem('armory_text_model', settings.text_model);
       if (settings.view)       localStorage.setItem('armory_view', settings.view);
       updateApiStatus();
@@ -5077,9 +5122,9 @@ function importJSONConfirm(mode) {
       confirmLabel: 'REPLACE',
       danger: true,
       onConfirm: () => {
-        inventory = items.map(g => ({ ...g, id: g.id || uid() }));
+        inventory = cleanRecords(items.map(g => ({ ...g })));
         save();
-        if (sold) { soldInventory = sold.map(g => ({ ...g, id: g.id || uid() })); saveSold(); renderSold(); }
+        if (sold) { soldInventory = cleanRecords(sold.map(g => ({ ...g }))); saveSold(); renderSold(); }
         restoreSettingsAndFeedback();
         renderInventory();
         updateCaliberFilter();
@@ -5092,6 +5137,7 @@ function importJSONConfirm(mode) {
   } else {
     // Merge -- upsert by serial number, fall back to id
     let added = 0, updated = 0;
+    cleanRecords(items); if (sold) cleanRecords(sold);
     items.forEach(imported => {
       const match = imported.serial_number
         ? inventory.find(g => g.serial_number && g.serial_number.toLowerCase() === imported.serial_number.toLowerCase())
@@ -5139,7 +5185,7 @@ function showToast(msg, type='info', ms=3000) {
   const icons = {success:'✓', error:'⚠', info:'ℹ'};
   const t = document.createElement('div');
   t.className = `toast ${type}`;
-  t.innerHTML = `<span>${icons[type]||'•'}</span><span>${msg}</span>`;
+  t.innerHTML = `<span>${icons[type]||'•'}</span><span>${esc(msg)}</span>`;
   document.getElementById('toastContainer').appendChild(t);
   setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(40px)'; t.style.transition='.3s'; setTimeout(()=>t.remove(),300); }, ms);
 }
@@ -5198,7 +5244,7 @@ function refreshBackupPage() {
 
 function populateDocsSelects() {
   const sorted = [...inventory].sort((a,b) => (a.make+a.model).localeCompare(b.make+b.model));
-  const opts = sorted.map(g => `<option value="${g.id}">${(g.make||'')} ${(g.model||'')}${g.serial_number?' · #'+g.serial_number:''}</option>`).join('');
+  const opts = sorted.map(safeView).map(g => `<option value="${g.id}">${(g.make||'')} ${(g.model||'')}${g.serial_number?' · #'+g.serial_number:''}</option>`).join('');
   ['bosFirearmSelect','f4473FirearmSelect','insuranceFirearmSelect'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -5320,6 +5366,7 @@ function toggleKeyVisibility() {
 function init() {
   if (typeof _BAKE !== 'undefined' && _BAKE && _BAKE.ingest) bakeIngest(false);
   if (typeof _BAKE !== 'undefined' && _BAKE && _BAKE.pending) setTimeout(_promptBakeLoad, 700);
+  cleanRecords(inventory); cleanRecords(soldInventory);
   // Restore saved view
   setView(currentView);
   renderInventory();
@@ -5472,7 +5519,7 @@ function switchFeedbackTab(tab) {
 }
 
 function renderFeedbackList() {
-  const data = loadFeedback();
+  const data = safeView(loadFeedback());
   const list = document.getElementById('fbList');
   if (!list) return;
 
@@ -5799,7 +5846,7 @@ function generateSharePDF() {
 
 // ── SINGLE FIREARM CARD PDF ──
 function exportFirearmCard(id, opts) {
-  const g = inventory.find(x => x.id === id);
+  const g = safeView(inventory.find(x => x.id === id));
   if (!g) return;
 
   const dark = (opts.style || _shareStyle) === 'dark';
@@ -5966,7 +6013,7 @@ function exportFirearmCard(id, opts) {
 
 // ── VAULT COLLECTION PDF ──
 function exportVaultCard(ids, opts) {
-  const guns = ids.map(id => inventory.find(x => x.id === id)).filter(Boolean);
+  const guns = ids.map(id => inventory.find(x => x.id === id)).filter(Boolean).map(safeView);
   if (!guns.length) return;
 
   const dark = ((opts && opts.style) || _shareStyle) === 'dark';
@@ -6145,7 +6192,7 @@ function addGalleryThumb(src, index) {
   const div = document.createElement('div');
   div.dataset.idx = index;
   div.style.cssText = 'position:relative;width:80px;height:60px;border:1px solid var(--border);border-radius:3px;overflow:hidden;flex-shrink:0';
-  div.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover">
+  div.innerHTML = `<img src="${esc(src)}" style="width:100%;height:100%;object-fit:cover">
     <button onclick="removeGalleryThumb(${index})" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,0.75);border:none;color:#fff;cursor:pointer;border-radius:2px;font-size:10px;padding:1px 5px;line-height:1.4">✕</button>`;
   wrap.appendChild(div);
 }
@@ -6209,6 +6256,7 @@ function getDocIcon(filename) {
 }
 
 function renderDocsGrid(g) {
+  g = safeView(g);
   const docs = g.documents || [];
   if (!docs.length) return `<div style="font-family:var(--font);font-size:11px;color:var(--text-dim);grid-column:1/-1;padding:8px 0">No documents attached — use ATTACH FILE or generate a document below.</div>`;
   return docs.map((doc, i) => `
@@ -6262,10 +6310,15 @@ function openDoc(id, idx) {
   const g = inventory.find(x => x.id === id);
   if (!g || !g.documents || !g.documents[idx]) return;
   const doc = g.documents[idx];
+  if (doc.type === 'text/html' || doc.name.endsWith('.html')) {
+    try { openInertHtml(decodeURIComponent(escape(atob(doc.data.split(',')[1]))), doc.name); }
+    catch(e) { showToast('Could not open document: ' + e.message, 'error'); }
+    return;
+  }
   const win = window.open('', '_blank');
   if (!win) { showToast('Allow pop-ups to open documents', 'error'); return; }
   if (doc.type && doc.type.startsWith('image/')) {
-    win.document.write(`<!DOCTYPE html><html><head><title>${doc.name}</title><style>body{margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh}img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body><img src="${doc.data}"></body></html>`);
+    win.document.write(`<!DOCTYPE html><html><head><title>${esc(doc.name)}</title><style>body{margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh}img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body><img src="${esc(doc.data)}"></body></html>`);
   } else {
     const a = win.document.createElement('a');
     a.href = doc.data; a.download = doc.name; win.document.body.appendChild(a); a.click();
@@ -6422,7 +6475,7 @@ function renderSold() {
     return;
   }
 
-  grid.innerHTML = items.map(r => {
+  grid.innerHTML = items.map(safeView).map(r => {
     const saleDate = r.sale_date ? new Date(r.sale_date + 'T12:00:00').toLocaleDateString('en-US', {year:'numeric',month:'short',day:'numeric'}) : '—';
     const price    = r.sale_price ? '$' + Number(r.sale_price).toLocaleString() : '—';
     const imgHtml  = r.image_url
@@ -6453,8 +6506,9 @@ function renderSold() {
 }
 
 function openSoldDetail(soldId) {
-  const r = soldInventory.find(x => x.sold_id === soldId);
-  if (!r) return;
+  const rec = soldInventory.find(x => x.sold_id === soldId);
+  if (!rec) return;
+  const r = safeView(rec);
 
   const saleDate = r.sale_date ? new Date(r.sale_date + 'T12:00:00').toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'}) : '—';
   const price    = r.sale_price ? '$' + Number(r.sale_price).toLocaleString() : '—';
@@ -6534,23 +6588,28 @@ function openSoldDetail(soldId) {
   openModal('soldDetailModal');
 }
 
+// Stored HTML may have come from an imported backup: show it with scripting disabled, print from outside the frame.
+function openInertHtml(html, name) {
+  const win = window.open('', '_blank');
+  if (!win) { showToast('Allow pop-ups to open documents', 'error'); return; }
+  const inner = html + '<style>#print-toolbar{display:none!important}</style>';
+  win.document.write(`<!DOCTYPE html><html><head><title>${esc(name)}</title><style>body{margin:0;display:flex;flex-direction:column;height:100vh}button{padding:12px;font-weight:700;background:#c8a84b;border:0}iframe{flex:1;border:0;width:100%}</style></head><body><button id="p">PRINT / SAVE PDF</button><iframe id="f" sandbox="allow-same-origin allow-modals" srcdoc="${esc(inner)}"></iframe></body></html>`);
+  win.document.close();
+  win.document.getElementById('p').onclick = () => win.document.getElementById('f').contentWindow.print();
+}
+
 function openSoldDoc(soldId, idx) {
   const r = soldInventory.find(x => x.sold_id === soldId);
   if (!r || !r.documents || !r.documents[idx]) return;
   const doc = r.documents[idx];
   if (doc.type === 'text/html' || doc.name.endsWith('.html')) {
     try {
-      const decoded = decodeURIComponent(escape(atob(doc.data.split(',')[1])));
-      const blob = new Blob([decoded], { type: 'text/html' });
-      const url  = URL.createObjectURL(blob);
-      const win  = window.open(url, '_blank');
-      if (!win) showToast('Allow pop-ups to open documents', 'error');
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      openInertHtml(decodeURIComponent(escape(atob(doc.data.split(',')[1]))), doc.name);
     } catch(e) { showToast('Could not open document: ' + e.message, 'error'); }
   } else if (doc.type && doc.type.startsWith('image/')) {
     const win = window.open('', '_blank');
     if (!win) { showToast('Allow pop-ups to open documents', 'error'); return; }
-    win.document.write(`<!DOCTYPE html><html><head><title>${doc.name}</title><style>body{margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh}img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body><img src="${doc.data}"></body></html>`);
+    win.document.write(`<!DOCTYPE html><html><head><title>${esc(doc.name)}</title><style>body{margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh}img{max-width:100%;max-height:100vh;object-fit:contain}</style></head><body><img src="${esc(doc.data)}"></body></html>`);
   } else {
     const a = document.createElement('a');
     a.href = doc.data; a.download = doc.name; document.body.appendChild(a); a.click(); a.remove();
@@ -6665,6 +6724,7 @@ function saveBOSToRecord(id) {
 }
 
 function buildBOSHtml(g, salePrice, saleDate, buyerName, payMethod) {
+  g = safeView(g || {}); buyerName = esc(buyerName); payMethod = esc(payMethod);
   const dateStr = saleDate
     ? new Date(saleDate + 'T12:00:00').toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'})
     : new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
@@ -6795,7 +6855,7 @@ function generateBillOfSale(id, prefillPrice, prefillDate, prefillBuyer, prefill
 //  ATF 4473 TRANSFER CHECKLIST
 // ══════════════════════════════════════════
 function generate4473Reminder(id) {
-  const g = id ? inventory.find(x => x.id === id) : null;
+  const g = id ? safeView(inventory.find(x => x.id === id) || null) : null;
   const today = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
 
   const html = `<!DOCTYPE html>
@@ -6901,7 +6961,7 @@ function generate4473Reminder(id) {
 //  INSURANCE EXPORT (HTML → print/save PDF)
 // ══════════════════════════════════════════
 function exportInsurance(id) {
-  const g = inventory.find(x => x.id === id);
+  const g = safeView(inventory.find(x => x.id === id));
   if (!g) return;
 
   const fields = [
@@ -6931,7 +6991,7 @@ function exportInsurance(id) {
         </div></div>` : '';
 
   const html = `<!DOCTYPE html>
-<!-- ARMORY v3.3.1 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.3.2 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html><head><meta charset="UTF-8">
 <title>Insurance — ${g.make} ${g.model}</title>
 <style>
@@ -6986,7 +7046,7 @@ function exportAllInsurance() {
 
   const total = inventory.reduce((s,g) => s + (Number(g.value)||0), 0);
 
-  const rows = inventory.map(g => `
+  const rows = inventory.map(safeView).map(g => `
     <div class="gun-row">
       <div class="gun-photo">
         ${g.image_url ? `<img src="${absImg(g.image_url)}">` : '<div class="no-photo">🔫</div>'}
@@ -7005,7 +7065,7 @@ function exportAllInsurance() {
     </div>`).join('<div class="divider"></div>');
 
   const html = `<!DOCTYPE html>
-<!-- ARMORY v3.3.1 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.3.2 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html><head><meta charset="UTF-8">
 <title>ARMORY — Full Vault Insurance Report</title>
 <style>
