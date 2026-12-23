@@ -69,7 +69,7 @@ ARMORY is a Progressive Web App for cataloging a firearms collection. It install
 
 AI features are optional and use **your own free [Groq](https://console.groq.com/keys) API key**.
 
-1. Open **Settings → AI assistant** and paste a key (starts with `gsk_`) — it saves automatically.
+1. Open **Settings → AI Knowledge** and paste a key (starts with `gsk_`) — it saves automatically.
 2. The model list is pulled live from Groq when you save the key and whenever you tap 🔄.
 
 How the model picker behaves:
@@ -106,6 +106,9 @@ To ship a change:
 **Installs and the APK.** The manifest `id` is pinned to `/armory/index.html` so installs made before the `/app/` move keep their identity. Old installs launch the landing page, which sends standalone launches to `/app/`. The APK opens the app inside the same scope (`/armory/`), so it should keep working; if it does not, rebuild it with start URL `https://johnlaz.github.io/armory/app/index.html`.
 
 ## Changelog
+
+### 3.5.1
+- Renamed **Write with AI** to **Get the backstory**, **AI assistant** in Settings to **AI Knowledge**, and **AI Description** to **AI Backstory**.
 
 ### 3.5.0
 - Phones: the four filters sit behind one **Filter** button that shows how many are on.

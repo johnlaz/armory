@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ARMORY v3.5.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.5.1 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -23,7 +23,7 @@
 
 <style>
 /* ═══════════════════════════════════════════════════════════
-   ARMORY v3.5.0 — iOS Dark Mode Design System
+   ARMORY v3.5.1 — iOS Dark Mode Design System
    Lazzaro Standard · Premium Firearms Vault
    ═══════════════════════════════════════════════════════════ */
 
@@ -2260,7 +2260,7 @@ select.filter-select:focus { border-color: var(--accent); }
   <div class="as-logo" style="font-size:72px;color:var(--accent-fg);">⬡</div>
   <div class="as-name">ARMORY</div>
   <div class="as-tag">FIREARMS INVENTORY SYSTEM</div>
-  <div class="as-ver" data-app-version>v3.5.0</div>
+  <div class="as-ver" data-app-version>v3.5.1</div>
   <button class="as-enter" onclick="splashEnter()">Enter →</button>
 </div>
 
@@ -2747,7 +2747,7 @@ select.filter-select:focus { border-color: var(--accent); }
         <div class="sm-group">
           <button class="sm-row" onclick="settingsGo('ai')">
             <span class="sm-ico">🤖</span>
-            <span class="sm-txt"><strong>AI assistant</strong><small id="smSubAi">Groq key &amp; model</small></span>
+            <span class="sm-txt"><strong>AI Knowledge</strong><small id="smSubAi">Groq key &amp; model</small></span>
             <span class="sm-chev">›</span>
           </button>
           <button class="sm-row" onclick="settingsGo('backup')">
@@ -2770,7 +2770,7 @@ select.filter-select:focus { border-color: var(--accent); }
           </button>
           <button class="sm-row" onclick="settingsGo('about')">
             <span class="sm-ico">ℹ️</span>
-            <span class="sm-txt"><strong>About &amp; help</strong><small><span data-app-version>v3.5.0</span> · guide, notes, our story</small></span>
+            <span class="sm-txt"><strong>About &amp; help</strong><small><span data-app-version>v3.5.1</span> · guide, notes, our story</small></span>
             <span class="sm-chev">›</span>
           </button>
         </div>
@@ -2788,7 +2788,7 @@ select.filter-select:focus { border-color: var(--accent); }
             <input class="form-input" type="password" id="apiKeyInput" placeholder="gsk_..." autocomplete="off" style="flex:1" onchange="saveApiKey()">
             <button class="btn" onclick="toggleKeyVisibility()" id="toggleKeyBtn" style="flex-shrink:0;min-width:64px">SHOW</button>
           </div>
-          <p class="settings-hint">Powers AI descriptions, camera scanning and spec lookups. Stored on this device only — saves automatically.</p>
+          <p class="settings-hint">Powers AI backstories, camera scanning and spec lookups. Stored on this device only — saves automatically.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
             <a href="https://console.groq.com/keys" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none">🔑 GET A FREE KEY</a>
             <button class="btn" onclick="removeApiKey()">REMOVE KEY</button>
@@ -2896,7 +2896,7 @@ select.filter-select:focus { border-color: var(--accent); }
 
         <div style="text-align:center;padding:4px 0 18px">
           <div style="font-family:var(--heading);font-size:38px;letter-spacing:6px;color:var(--accent-fg);text-shadow:0 0 24px rgba(200,168,75,0.35)">⬡ ARMORY</div>
-          <div style="font-family:var(--font);font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-top:4px">FIREARMS INVENTORY SYSTEM · <span data-app-version>v3.5.0</span></div>
+          <div style="font-family:var(--font);font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-top:4px">FIREARMS INVENTORY SYSTEM · <span data-app-version>v3.5.1</span></div>
         </div>
 
         <div class="sm-group">
@@ -2927,7 +2927,7 @@ select.filter-select:focus { border-color: var(--accent); }
         </div>
 
         <div style="font-family:var(--font);font-size:10px;color:var(--text-dim);text-align:center;padding:8px 0;line-height:1.7">
-          <span data-app-version>v3.5.0</span> · © 2026 LAZLAB Creations. All Rights Reserved.<br>
+          <span data-app-version>v3.5.1</span> · © 2026 LAZLAB Creations. All Rights Reserved.<br>
           <a href="mailto:lazlab.io@gmail.com" style="color:inherit">lazlab.io@gmail.com</a> · All data stays on your device
         </div>
       </div>
@@ -2987,7 +2987,7 @@ select.filter-select:focus { border-color: var(--accent); }
 // ══════════════════════════════════════════
 //  APP VERSION — single source of truth (also drives the service-worker cache name)
 // ══════════════════════════════════════════
-const APP_VERSION = '3.5.0';
+const APP_VERSION = '3.5.1';
 // ══════════════════════════════════════════
 //  OUTPUT SAFETY — records can come from imported files and AI replies, so nothing in them is trusted as HTML.
 //  Any function that builds HTML from a record works on safeView(record); saving always uses the original.
@@ -3906,9 +3906,9 @@ function showDetail(id) {
     <div class="collapsible-section expanded" id="sec-aidesc">
       <div class="collapsible-header" onclick="toggleSection('sec-aidesc')">
         <div class="section-title" style="margin:0;border:none;padding:0;display:flex;align-items:center;justify-content:space-between;width:100%">
-          <span>AI DESCRIPTION</span>
+          <span>AI BACKSTORY</span>
           <div style="display:flex;align-items:center;gap:8px">
-            <button id="aiDescRefreshBtn" onclick="event.stopPropagation();refreshAIDescription('${g.id}')" title="Force re-fetch AI description" style="background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--font);font-size:9px;letter-spacing:1px;padding:3px 8px;border-radius:2px;cursor:pointer;display:none">↺ REFRESH</button>
+            <button id="aiDescRefreshBtn" onclick="event.stopPropagation();refreshAIDescription('${g.id}')" title="Write the backstory again" style="background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--font);font-size:9px;letter-spacing:1px;padding:3px 8px;border-radius:2px;cursor:pointer;display:none">↺ REFRESH</button>
             <span class="collapsible-chevron">▾</span>
           </div>
         </div>
@@ -3917,7 +3917,7 @@ function showDetail(id) {
         <div class="detail-description" id="aiDesc" style="margin-top:12px">
           ${g.ai_description
             ? g.ai_description.split('\n\n').map(p => p ? `<p style="margin-bottom:12px">${p}</p>` : '').join('')
-            : `<button class="btn" onclick="refreshAIDescription('${g.id}')">✍ WRITE WITH AI</button><p style="font-size:12px;color:var(--text-dim);margin-top:8px">Sends make, model, caliber and year to Groq. Your serial number is never sent.</p>`
+            : `<button class="btn" onclick="refreshAIDescription('${g.id}')">📖 GET THE BACKSTORY</button><p style="font-size:12px;color:var(--text-dim);margin-top:8px">Sends make, model, caliber and year to Groq. Your serial number is never sent.</p>`
           }
         </div>
       </div>
@@ -4098,7 +4098,7 @@ async function fetchAIDescription(g) {
     }
   }
   if (!getApiKey()) {
-    el.innerHTML = `<em style="color:var(--accent-fg)">⚙ Add your Groq API key in Settings to enable AI descriptions.</em>`;
+    el.innerHTML = `<em style="color:var(--accent-fg)">⚙ Add your Groq API key in Settings to enable AI backstories.</em>`;
     return;
   }
   try {
@@ -4120,7 +4120,7 @@ async function fetchAIDescription(g) {
   } catch(e) {
     // On failure: show error + retry — never blank out any existing content
     el.innerHTML = `<div style="color:var(--text-dim);font-family:var(--font);font-size:11px;padding:8px;border:1px solid var(--border);border-radius:4px">
-      <div style="color:var(--red);margin-bottom:6px">⚠ Could not load description</div>
+      <div style="color:var(--red);margin-bottom:6px">⚠ Could not load the backstory</div>
       <div style="margin-bottom:8px;line-height:1.5">${esc(e.message)}</div>
       <button onclick="fetchAIDescription(inventory.find(x=>x.id==='${g.id}'))" style="background:var(--bg-panel);border:1px solid var(--border);color:var(--accent-fg);font-family:var(--font);font-size:10px;letter-spacing:1px;padding:4px 10px;cursor:pointer;border-radius:2px">↺ RETRY</button>
     </div>`;
@@ -4134,7 +4134,7 @@ async function refreshAIDescription(id) {
   if (!el) return;
   // Clear cache and re-fetch
   g.ai_description = null;
-  el.innerHTML = '<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div> <span>Refreshing description...</span></div>';
+  el.innerHTML = '<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div> <span>Rewriting the backstory...</span></div>';
   await fetchAIDescription(g);
 }
 
@@ -5493,7 +5493,7 @@ function showToast(msg, type='info', ms=3000) {
 // ══════════════════════════════════════════
 //  SETTINGS
 // ══════════════════════════════════════════
-const SETTINGS_PAGES = { home:'Settings', ai:'AI assistant', backup:'Backup & offline copy', sheets:'Spreadsheets', tools:'Vault tools', about:'About & help' };
+const SETTINGS_PAGES = { home:'Settings', ai:'AI Knowledge', backup:'Backup & offline copy', sheets:'Spreadsheets', tools:'Vault tools', about:'About & help' };
 let _smPage = 'home';
 function settingsGo(page) {
   if (!SETTINGS_PAGES[page]) page = 'home';
@@ -6191,7 +6191,7 @@ function exportFirearmCard(id, opts) {
   // ── AI DESCRIPTION ──
   const descHtml = (inclDesc && g.ai_description) ? `
     <div class="section">
-      <div class="section-title">AI DESCRIPTION</div>
+      <div class="section-title">AI BACKSTORY</div>
       <div class="desc-text">${g.ai_description.replace(/\n\n/g, '</p><p>').replace(/^/, '<p>').replace(/$/, '</p>')}</div>
     </div>` : '';
 
@@ -7308,7 +7308,7 @@ function exportInsurance(id) {
         </div></div>` : '';
 
   const html = `<!DOCTYPE html>
-<!-- ARMORY v3.5.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.5.1 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html><head><meta charset="UTF-8">
 <title>Insurance — ${g.make} ${g.model}</title>
 <style>
@@ -7382,7 +7382,7 @@ function exportAllInsurance() {
     </div>`).join('<div class="divider"></div>');
 
   const html = `<!DOCTYPE html>
-<!-- ARMORY v3.5.0 · © 2026 LAZLAB Creations. All Rights Reserved. -->
+<!-- ARMORY v3.5.1 · © 2026 LAZLAB Creations. All Rights Reserved. -->
 <html><head><meta charset="UTF-8">
 <title>ARMORY — Full Vault Insurance Report</title>
 <style>
@@ -7903,7 +7903,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </label>
         <label class="share-option-row">
           <input type="checkbox" id="shr-desc">
-          <div><div class="share-option-label">AI Description</div><div class="share-option-sub">Cached AI summary paragraph</div></div>
+          <div><div class="share-option-label">AI Backstory</div><div class="share-option-sub">The saved backstory for this firearm</div></div>
         </label>
         <label class="share-option-row">
           <input type="checkbox" id="shr-range">
